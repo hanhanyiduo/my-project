@@ -14,7 +14,7 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   login: (email: string, password: string) => Promise<User>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (params: { email: string; password: string; name?: string }) => Promise<void>;
   logout: () => void;
   loading: boolean;
   isAdmin: boolean;
@@ -76,9 +76,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const register = async (name: string, email: string, password: string) => {
+  const register = async (params: { email: string; password: string; name?: string }) => {
     try {
-      await api.post('/api/auth/register', { name, email, password });
+      await api.post('/api/auth/register', params);
     } catch (error: any) {
       throw new Error(error.response?.data?.error || '注册失败');
     }

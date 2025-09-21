@@ -4,6 +4,7 @@ import {
   Container,
   Typography,
   Button,
+  ButtonGroup,
   Card,
   CardContent,
   Grid,
@@ -225,6 +226,27 @@ const DashboardPage: React.FC = () => {
                 管理后台
               </Button>
             )}
+            <Button
+              variant="outlined"
+              onClick={() => navigate('/settings/payment')}
+              sx={{
+                borderColor: 'rgba(0, 255, 136, 0.5)',
+                color: '#00ff88',
+                fontWeight: 'bold',
+                px: 3,
+                py: 1.5,
+                borderRadius: 3,
+                textTransform: 'none',
+                fontSize: '1rem',
+                '&:hover': {
+                  borderColor: '#00ff88',
+                  backgroundColor: 'rgba(0, 255, 136, 0.1)',
+                  transform: 'translateY(-2px)'
+                }
+              }}
+            >
+              收款配置
+            </Button>
             <Button
               variant="contained"
               startIcon={<AddIcon />}

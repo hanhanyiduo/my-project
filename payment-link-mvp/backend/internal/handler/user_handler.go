@@ -55,3 +55,54 @@ func (h *UserHandler) GetProfile(c *gin.Context) {
 
 	c.JSON(http.StatusOK, user)
 }
+
+// GetPaymentCredential 获取当前用户的支付凭证（可能为空）
+func (h *UserHandler) GetPaymentCredential(c *gin.Context) {
+    userIDVal, exists := c.Get("user_id")
+    if !exists {
+        c.JSON(http.StatusUnauthorized, gin.H{"error": "用户未认证"})
+        return
+    }
+    userID := userIDVal.(uint)
+
+    resp, err := h.userService.GetPaymentCredential(userID)
+    if err != nil {
+        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+        return
+    }
+    c.JSON(http.StatusOK, gin.H{"token": resp.Token})
+}
+
+// GeneratePaymentCredential 生成支付凭证（仅当不存在时）
+func (h *UserHandler) GeneratePaymentCredential(c *gin.Context) {
+    userIDVal, exists := c.Get("user_id")
+    if !exists {
+        c.JSON(http.StatusUnauthorized, gin.H{"error": "用户未认证"})
+        return
+    }
+    userID := userIDVal.(uint)
+
+    resp, err := h.userService.GeneratePaymentCredential(userID)
+    if err != nil {
+        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+        return
+    }
+    c.JSON(http.StatusOK, gin.H{"token": resp.Token})
+}
+
+// RegeneratePaymentCredential 重新生成支付凭证（覆盖原有）
+func (h *UserHandler) RegeneratePaymentCredential(c *gin.Context) {
+    userIDVal, exists := c.Get("user_id")
+    if !exists {
+        c.JSON(http.StatusUnauthorized, gin.H{"error": "用户未认证"})
+        return
+    }
+    userID := userIDVal.(uint)
+
+    resp, err := h.userService.RegeneratePaymentCredential(userID)
+    if err != nil {
+        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+        return
+    }
+    c.JSON(http.StatusOK, gin.H{"token": resp.Token})
+}

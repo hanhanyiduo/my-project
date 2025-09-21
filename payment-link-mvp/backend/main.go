@@ -1,16 +1,17 @@
 package main
 
 import (
-	"log"
-	"math/rand"
-	"payment-link-mvp/internal/config"
-	"payment-link-mvp/internal/handler"
-	"payment-link-mvp/internal/middleware"
-	"payment-link-mvp/internal/model"
-	"payment-link-mvp/internal/service"
-	"time"
+    "log"
+    "math/rand"
+    "payment-link-mvp/internal/config"
+    "payment-link-mvp/internal/handler"
+    "payment-link-mvp/internal/middleware"
+    "payment-link-mvp/internal/model"
+    "payment-link-mvp/internal/service"
+    "time"
+    "strings"
 
-	"github.com/gin-gonic/gin"
+    "github.com/gin-gonic/gin"
 )
 
 func main() {
@@ -58,7 +59,8 @@ func main() {
 	userHandler := handler.NewUserHandler(userService)
 	paymentLinkHandler := handler.NewPaymentLinkHandler(paymentLinkService)
 	paymentHandler := handler.NewPaymentHandler(paymentService)
-	adminHandler := handler.NewAdminHandler(adminService)
+    adminHandler := handler.NewAdminHandler(adminService)
+    adminEpusdtHandler := handler.NewAdminEpusdtHandler(epusdtService)
 	adminMiddlemanHandler := handler.NewAdminMiddlemanHandler(middlemanWalletService, feeConfigService)
 	callbackHandler := handler.NewCallbackHandler(callbackService, cfg)
 
@@ -72,8 +74,14 @@ func main() {
 	r.Use(middleware.CORS())
 	r.Use(middleware.Logger())
 
-	// 静态文件服务
-	r.Static("/static", "./static")
+    // 静态文件服务（后端自身静态资源）
+    r.Static("/static", "./static")
+
+    // 前端打包后的静态资源（CRA 默认输出到 build/static）
+    // 运行目录 backend/ 相对路径指向 ../frontend/build
+    r.Static("/build/static", "../frontend/build/static")
+    r.StaticFile("/favicon.ico", "../frontend/build/favicon.ico")
+    r.StaticFile("/manifest.json", "../frontend/build/manifest.json")
 
 	// 健康检查端点
 	r.GET("/health", func(c *gin.Context) {
@@ -83,7 +91,7 @@ func main() {
 		})
 	})
 
-	// API路由组
+    // API路由组
 	api := r.Group("/api")
 	{
 		// 用户相关
@@ -95,6 +103,9 @@ func main() {
 		auth.Use(middleware.Auth())
 		{
 			auth.GET("/user/profile", userHandler.GetProfile)
+			auth.GET("/user/payment-credential", userHandler.GetPaymentCredential)
+			auth.POST("/user/payment-credential", userHandler.GeneratePaymentCredential)
+			auth.PUT("/user/payment-credential/regenerate", userHandler.RegeneratePaymentCredential)
 
 			// 支付链接管理
 			auth.POST("/payment-links", paymentLinkHandler.Create)
@@ -108,9 +119,14 @@ func main() {
 		}
 
 		// 管理员路由 - 需要管理员权限
-		admin := api.Group("/admin")
+        admin := api.Group("/admin")
 		admin.Use(middleware.AdminAuth())
 		{
+            // Epusdt 配置管理
+            admin.GET("/epusdt/config", adminEpusdtHandler.GetConfig)
+            admin.PUT("/epusdt/config", adminEpusdtHandler.UpdateConfig)
+            admin.POST("/epusdt/test-connection", adminEpusdtHandler.TestConnection)
+
 			// 仪表板统计
 			admin.GET("/dashboard/stats", adminHandler.GetDashboardStats)
 
@@ -171,7 +187,17 @@ func main() {
 		api.GET("/payment/page/:linkId", paymentHandler.GetPaymentPage)
 	}
 
-	log.Printf("服务器启动在端口 %s", cfg.Server.Port)
+    // SPA 路由回退：非 /api 与非已匹配的静态资源路由，统一回退到前端 index.html
+    r.NoRoute(func(c *gin.Context) {
+        path := c.Request.URL.Path
+        if strings.HasPrefix(path, "/api") || strings.HasPrefix(path, "/static") || strings.HasPrefix(path, "/build/") || strings.HasPrefix(path, "/payment/") || strings.HasPrefix(path, "/health") {
+            c.Status(404)
+            return
+        }
+        c.File("../frontend/build/index.html")
+    })
+
+    log.Printf("服务器启动在端口 %s", cfg.Server.Port)
 	if err := r.Run(":" + cfg.Server.Port); err != nil {
 		log.Fatal("服务器启动失败:", err)
 	}

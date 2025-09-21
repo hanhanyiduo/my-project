@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Container,
@@ -8,7 +8,15 @@ import {
   Typography,
   Link,
   Alert,
+  InputAdornment,
+  IconButton,
+  LinearProgress,
+  FormControlLabel,
+  Checkbox,
+  CircularProgress,
 } from '@mui/material';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -17,30 +25,68 @@ const RegisterPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { register } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [termsAgreed, setTermsAgreed] = useState(false);
+  const [passwordStrength, setPasswordStrength] = useState(0);
+  const { register, login } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    // 用户修改任一关键字段时，清除顶部错误提示，避免干扰
+    if (error) setError('');
+  }, [name, email, password, confirmPassword, termsAgreed]);
+
+  const evaluatePasswordStrength = (value: string) => {
+    let score = 0;
+    if (!value) return 0;
+    // length
+    if (value.length >= 6) score += 25;
+    if (value.length >= 10) score += 15;
+    // variety
+    if (/[a-z]/.test(value)) score += 15;
+    if (/[A-Z]/.test(value)) score += 15;
+    if (/\d/.test(value)) score += 15;
+    if (/[^A-Za-z0-9]/.test(value)) score += 15;
+    return Math.min(score, 100);
+  };
+
+  const strengthLabel = (score: number) => {
+    if (score >= 80) return '强';
+    if (score >= 50) return '中';
+    return '弱';
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-
-    if (password !== confirmPassword) {
-      setError('两次输入的密码不一致');
-      return;
-    }
 
     if (password.length < 6) {
       setError('密码长度至少6位');
       return;
     }
 
+    if (password !== confirmPassword) {
+      setError('两次输入的密码不一致');
+      return;
+    }
+
+    if (!termsAgreed) {
+      setError('请勾选并同意服务条款');
+      return;
+    }
+
     setLoading(true);
 
     try {
-      await register(name, email, password);
-      navigate('/login', { state: { message: '注册成功，请登录' } });
+      // 注册后自动登录并跳转
+      await register({ email, password, name: name.trim() || undefined });
+      await login(email, password);
+      navigate('/dashboard');
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -111,15 +157,14 @@ const RegisterPage: React.FC = () => {
             <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1, width: '100%' }}>
               <TextField
                 margin="normal"
-                required
                 fullWidth
                 id="name"
-                label="姓名"
+                label="用户名（可选）"
                 name="name"
-                autoComplete="name"
-                autoFocus
+                autoComplete="nickname"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                helperText={'用于展示的名称，不填将默认使用邮箱前缀'}
                 sx={{
                   mb: 2,
                   '& .MuiOutlinedInput-root': {
@@ -150,8 +195,16 @@ const RegisterPage: React.FC = () => {
                 label="邮箱地址"
                 name="email"
                 autoComplete="email"
+                autoFocus
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setEmail(value);
+                  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                  setEmailError(value && !emailRegex.test(value) ? '邮箱格式不正确' : '');
+                }}
+                error={!!emailError}
+                helperText={emailError || '用于登录和接收通知'}
                 sx={{
                   mb: 2,
                   '& .MuiOutlinedInput-root': {
@@ -180,13 +233,35 @@ const RegisterPage: React.FC = () => {
                 fullWidth
                 name="password"
                 label="密码"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 id="password"
                 autoComplete="new-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setPassword(value);
+                  setPasswordError(value && value.length < 6 ? '至少6位，建议包含大小写、数字和符号' : '');
+                  setPasswordStrength(evaluatePasswordStrength(value));
+                }}
+                error={!!passwordError}
+                helperText={passwordError || '建议使用大小写字母、数字和符号的组合'}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label={showPassword ? '隐藏密码' : '显示密码'}
+                        onClick={() => setShowPassword((v) => !v)}
+                        edge="end"
+                        size="small"
+                      >
+                        {showPassword ? <VisibilityOff sx={{ color: '#00ff88' }} /> : <Visibility sx={{ color: '#00ff88' }} />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+                inputProps={{ maxLength: 64 }}
                 sx={{
-                  mb: 2,
+                  mb: 1,
                   '& .MuiOutlinedInput-root': {
                     color: '#ffffff',
                     '& fieldset': {
@@ -207,19 +282,64 @@ const RegisterPage: React.FC = () => {
                   },
                 }}
               />
+              <Box sx={{ mt: 1, mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
+                  <Typography variant="caption" sx={{ color: '#b0b0b0' }}>
+                    密码强度：
+                    <Box component="span" sx={{ color: passwordStrength >= 80 ? '#00ff88' : passwordStrength >= 50 ? '#ffcc00' : '#ff4444', fontWeight: 'bold', ml: 0.5 }}>
+                      {strengthLabel(passwordStrength)}
+                    </Box>
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: '#808080' }}>{password.length}/64</Typography>
+                </Box>
+                <LinearProgress
+                  variant="determinate"
+                  value={passwordStrength}
+                  sx={{
+                    height: 6,
+                    borderRadius: 3,
+                    backgroundColor: 'rgba(255,255,255,0.12)',
+                    '& .MuiLinearProgress-bar': {
+                      background: passwordStrength >= 80
+                        ? 'linear-gradient(90deg, #00ff88, #00ccff)'
+                        : passwordStrength >= 50
+                          ? 'linear-gradient(90deg, #ffcc00, #ffaa00)'
+                          : 'linear-gradient(90deg, #ff6666, #ff4444)'
+                    }
+                  }}
+                />
+              </Box>
+
               <TextField
                 margin="normal"
                 required
                 fullWidth
                 name="confirmPassword"
                 label="确认密码"
-                type="password"
+                type={showConfirmPassword ? 'text' : 'password'}
                 id="confirmPassword"
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
+                error={!!confirmPassword && confirmPassword !== password}
+                helperText={confirmPassword && confirmPassword !== password ? '两次输入的密码不一致' : '请再次输入密码'}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label={showConfirmPassword ? '隐藏密码' : '显示密码'}
+                        onClick={() => setShowConfirmPassword((v) => !v)}
+                        edge="end"
+                        size="small"
+                      >
+                        {showConfirmPassword ? <VisibilityOff sx={{ color: '#00ff88' }} /> : <Visibility sx={{ color: '#00ff88' }} />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+                inputProps={{ maxLength: 64 }}
                 sx={{
-                  mb: 3,
+                  mb: 1,
                   '& .MuiOutlinedInput-root': {
                     color: '#ffffff',
                     '& fieldset': {
@@ -239,6 +359,16 @@ const RegisterPage: React.FC = () => {
                     },
                   },
                 }}
+              />
+
+              <FormControlLabel
+                control={<Checkbox checked={termsAgreed} onChange={(e) => setTermsAgreed(e.target.checked)} sx={{ color: '#00ff88', '&.Mui-checked': { color: '#00ff88' } }} />}
+                label={
+                  <Typography variant="body2" sx={{ color: '#b0b0b0' }}>
+                    我已阅读并同意<span style={{ color: '#00ff88' }}>服务条款</span>
+                  </Typography>
+                }
+                sx={{ alignSelf: 'flex-start', mt: 1, mb: 1.5 }}
               />
               <Button
                 type="submit"
@@ -266,9 +396,19 @@ const RegisterPage: React.FC = () => {
                     transform: 'none'
                   }
                 }}
-                disabled={loading}
+                disabled={
+                  loading || !!emailError || password.length < 6 || !email ||
+                  confirmPassword !== password || !termsAgreed
+                }
               >
-                {loading ? '注册中...' : '注册'}
+                {loading ? (
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <CircularProgress size={20} sx={{ color: '#000', mr: 1 }} />
+                    注册中...
+                  </Box>
+                ) : (
+                  '注册'
+                )}
               </Button>
               <Box textAlign="center">
                 <Link 

@@ -1,12 +1,14 @@
 package service
 
 import (
-	"errors"
-	"payment-link-mvp/internal/config"
-	"payment-link-mvp/internal/model"
+    "errors"
+    "math/rand"
+    "payment-link-mvp/internal/config"
+    "payment-link-mvp/internal/model"
+    "strings"
 
-	"github.com/golang-jwt/jwt/v5"
-	"gorm.io/gorm"
+    "github.com/golang-jwt/jwt/v5"
+    "gorm.io/gorm"
 )
 
 type UserService struct {
@@ -20,7 +22,7 @@ func NewUserService(db *gorm.DB) *UserService {
 type RegisterRequest struct {
 	Email    string `json:"email" binding:"required,email"`
 	Password string `json:"password" binding:"required,min=6"`
-	Name     string `json:"name" binding:"required"`
+    Name     string `json:"name"`
 }
 
 type LoginRequest struct {
@@ -33,6 +35,81 @@ type LoginResponse struct {
 	User  model.User `json:"user"`
 }
 
+type PaymentCredentialResponse struct {
+    Token string `json:"token"`
+}
+
+// GetPaymentCredential returns existing token (may be empty)
+func (s *UserService) GetPaymentCredential(userID uint) (*PaymentCredentialResponse, error) {
+    var user model.User
+    if err := s.db.First(&user, userID).Error; err != nil {
+        return nil, err
+    }
+    return &PaymentCredentialResponse{Token: user.PaymentToken}, nil
+}
+
+// GeneratePaymentCredential creates a new token only if empty; otherwise returns existing
+func (s *UserService) GeneratePaymentCredential(userID uint) (*PaymentCredentialResponse, error) {
+    var user model.User
+    if err := s.db.First(&user, userID).Error; err != nil {
+        return nil, err
+    }
+    if user.PaymentToken != "" {
+        return &PaymentCredentialResponse{Token: user.PaymentToken}, nil
+    }
+    token := uniquePaymentToken(s.db)
+    user.PaymentToken = token
+    if err := s.db.Save(&user).Error; err != nil {
+        return nil, err
+    }
+    return &PaymentCredentialResponse{Token: token}, nil
+}
+
+// RegeneratePaymentCredential forcibly creates a new token and saves
+func (s *UserService) RegeneratePaymentCredential(userID uint) (*PaymentCredentialResponse, error) {
+    var user model.User
+    if err := s.db.First(&user, userID).Error; err != nil {
+        return nil, err
+    }
+    token := uniquePaymentToken(s.db)
+    user.PaymentToken = token
+    if err := s.db.Save(&user).Error; err != nil {
+        return nil, err
+    }
+    return &PaymentCredentialResponse{Token: token}, nil
+}
+
+func generatePaymentToken() string {
+    // 16 random bytes hex prefixed with pay_
+    const letters = "abcdef0123456789"
+    b := make([]byte, 32)
+    for i := range b {
+        b[i] = letters[randInt(len(letters))]
+    }
+    return "pay_" + string(b)
+}
+
+func randInt(n int) int {
+    // fallback pseudo-rand using math/rand seeded in main
+    return int(rand.Int31n(int32(n)))
+}
+
+func uniquePaymentToken(db *gorm.DB) string {
+    token := generatePaymentToken()
+    for {
+        var count int64
+        if err := db.Model(&model.User{}).Where("payment_token = ?", token).Count(&count).Error; err != nil {
+            // on error, still break to avoid infinite loop; caller will handle db error later
+            break
+        }
+        if count == 0 {
+            break
+        }
+        token = generatePaymentToken()
+    }
+    return token
+}
+
 func (s *UserService) Register(req RegisterRequest) error {
 	// 检查邮箱是否已存在
 	var existingUser model.User
@@ -40,12 +117,21 @@ func (s *UserService) Register(req RegisterRequest) error {
 		return errors.New("邮箱已被注册")
 	}
 
-	// 创建新用户
-	user := model.User{
-		Email: req.Email,
-		Name:  req.Name,
-		Role:  "user", // 默认为普通用户
-	}
+    // 推导显示名称（如果未提供）
+    displayName := req.Name
+    if displayName == "" {
+        parts := strings.Split(req.Email, "@")
+        if len(parts) > 0 {
+            displayName = parts[0]
+        }
+    }
+
+    // 创建新用户
+    user := model.User{
+        Email: req.Email,
+        Name:  displayName,
+        Role:  "user", // 默认为普通用户
+    }
 
 	if err := user.SetPassword(req.Password); err != nil {
 		return err

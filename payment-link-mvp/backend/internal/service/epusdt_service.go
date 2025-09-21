@@ -84,6 +84,16 @@ func NewEpusdtService(baseURL, authToken string) *EpusdtService {
 	}
 }
 
+// SetBaseURL 更新 Epusdt 基础 URL（用于管理员后台动态配置）
+func (s *EpusdtService) SetBaseURL(baseURL string) {
+    s.baseURL = baseURL
+}
+
+// GetBaseURL 返回当前 Epusdt 基础 URL
+func (s *EpusdtService) GetBaseURL() string {
+    return s.baseURL
+}
+
 // generateSignature 生成Epusdt签名 - 修复为符合Epusdt要求的算法
 func (s *EpusdtService) generateSignature(params map[string]interface{}) string {
 	// 按ASCII排序

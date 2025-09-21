@@ -26,6 +26,7 @@ import AdminUsersPage from './pages/AdminUsersPage';
 import AdminOrdersPage from './pages/AdminOrdersPage';
 import AdminMiddlemanPage from './pages/AdminMiddlemanPage';
 import AdminSettingsPage from './pages/AdminSettingsPage';
+import PaymentCredentialPage from './pages/PaymentCredentialPage';
 import PrivateRoute from './components/PrivateRoute';
 import AdminRoute from './components/AdminRoute';
 import { geekTheme, lightGeekTheme } from './theme';
@@ -68,6 +69,11 @@ function App() {
             } />
             <Route path="/pay/:linkId" element={<PaymentPage />} />
             <Route path="/payment/success/:orderId" element={<PaymentSuccessPage />} />
+            <Route path="/settings/payment" element={
+              <PrivateRoute>
+                <PaymentCredentialPage />
+              </PrivateRoute>
+            } />
             
             {/* 管理员路由 */}
             <Route path="/admin" element={

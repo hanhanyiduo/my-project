@@ -13,6 +13,7 @@ type User struct {
 	Password  string         `json:"-" gorm:"not null"`
 	Name      string         `json:"name" gorm:"not null"`
 	Role      string         `json:"role" gorm:"default:'user';not null"` // user, admin
+    PaymentToken string      `json:"payment_token" gorm:"uniqueIndex:idx_users_payment_token,length:64"`
 	CreatedAt time.Time      `json:"created_at"`
 	UpdatedAt time.Time      `json:"updated_at"`
 	DeletedAt gorm.DeletedAt `json:"-" gorm:"index"`
