@@ -13,7 +13,7 @@ services:
       MYSQL_PASSWORD: epusdt123456
     command: --lower-case-table-names=2 --default-authentication-plugin=mysql_native_password
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - ./epusdt/data/mysql:/var/lib/mysql
     healthcheck:
@@ -42,9 +42,7 @@ services:
 
   # Epusdt应用
   epusdt:
-    build:
-      context: ./epusdt/src
-      dockerfile: Dockerfile
+    image: stilleshan/epusdt:latest
     container_name: epusdt-app
     restart: unless-stopped
     ports:

@@ -1,0 +1,23 @@
+{
+  "name": "payment",
+  "version": "1.0.0",
+  "description": "这是一个基于中间人钱包的USDT支付系统，用户创建支付链接后，系统会随机选择一个中间人钱包接收支付，然后自动转账到用户指定的钱包地址。",
+  "main": "e2e-payment.spec.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MasterOfFeelingFish/payment.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/MasterOfFeelingFish/payment/issues"
+  },
+  "homepage": "https://github.com/MasterOfFeelingFish/payment#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}
