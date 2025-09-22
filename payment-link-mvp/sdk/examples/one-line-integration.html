@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一行代码集成 - CryptoPay SDK 演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .demo-section {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .demo-title {
+            font-size: 1.3rem;
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .demo-description {
+            color: #718096;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .pay-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .pay-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .pay-button:active {
+            transform: translateY(0);
+        }
+
+        .code-section {
+            background: #1a202c;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .code-section pre {
+            color: #e2e8f0;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .code-section .comment {
+            color: #68d391;
+        }
+
+        .code-section .string {
+            color: #fbb6ce;
+        }
+
+        .code-section .keyword {
+            color: #90cdf4;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #2d3748;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .feature {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .feature h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .feature p {
+            color: #718096;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #f0fff4;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+        }
+
+        .status.pending {
+            background: #fefcbf;
+            color: #744210;
+            border: 1px solid #f6e05e;
+        }
+
+        .integration-examples {
+            margin-top: 40px;
+        }
+
+        .example-tabs {
+            display: flex;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #718096;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .example-tabs {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 一行代码嵌入SDK - 自动初始化 -->
+    <script src="../one-line-embed.js" 
+            data-api-key="sk_live_YOUR_API_KEY_HERE"
+            data-base-url="http://localhost:8080"
+            data-theme="modern"
+            data-debug="true"></script>
+
+    <div class="container">
+        <div class="header">
+            <h1>🚀 一行代码集成收款网关</h1>
+            <p>体验最简单的数字货币支付集成方案，只需一行代码即可为您的服务添加收款功能</p>
+        </div>
+
+        <div class="demo-section">
+            <div class="demo-title">💰 立即体验支付</div>
+            <div class="demo-description">
+                点击下方按钮体验一行代码支付功能。这个演示使用了真实的SDK，但运行在测试模式下，不会产生真实的资金交易。
+            </div>
+            <button class="pay-button" onclick="quickPayDemo()">
+                支付 ¥99 - VIP会员服务
+            </button>
+            <div id="payment-status"></div>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>极速集成</h3>
+                <p>只需一行HTML代码，3分钟完成支付功能集成</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔒</div>
+                <h3>安全可靠</h3>
+                <p>银行级安全防护，支持多种数字货币支付方式</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📱</div>
+                <h3>响应式设计</h3>
+                <p>完美适配PC端和移动端，提供一致的用户体验</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🌍</div>
+                <h3>全球支付</h3>
+                <p>支持全球用户，多币种结算，实时汇率转换</p>
+            </div>
+        </div>
+
+        <div class="integration-examples">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #2d3748;">📖 集成示例</h2>
+            
+            <div class="example-tabs">
+                <button class="tab active" onclick="showTab('html')">HTML网站</button>
+                <button class="tab" onclick="showTab('react')">React应用</button>
+                <button class="tab" onclick="showTab('vue')">Vue应用</button>
+                <button class="tab" onclick="showTab('vanilla')">原生JS</button>
+            </div>
+
+            <div id="html-tab" class="tab-content active">
+                <h3 style="color: #2d3748; margin-bottom: 15px;">HTML 网站集成</h3>
+                <div class="code-section">
+                    <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    <pre><span class="comment">&lt;!-- 1. 引入SDK --&gt;</span>
+<span class="keyword">&lt;script</span> <span class="string">src="https://gateway.com/sdk/embed.js"</span> 
+        <span class="string">data-api-key="sk_live_YOUR_API_KEY_HERE"</span><span class="keyword">&gt;&lt;/script&gt;</span>
+
+<span class="comment">&lt;!-- 2. 添加支付按钮 --&gt;</span>
+<span class="keyword">&lt;button</span> <span class="string">onclick="buyProduct()"</span><span class="keyword">&gt;</span>购买VIP会员 - ¥99<span class="keyword">&lt;/button&gt;</span>
+
+<span class="keyword">&lt;script&gt;</span>
+<span class="keyword">function</span> buyProduct() {
+    CryptoPay.quickPay(99, 'order_' + Date.now(), 'VIP会员服务');
+}
+<span class="keyword">&lt;/script&gt;</span></pre>
+                </div>
+            </div>
+
+            <div id="react-tab" class="tab-content">
+                <h3 style="color: #2d3748; margin-bottom: 15px;">React 应用集成</h3>
+                <div class="code-section">
+                    <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    <pre><span class="keyword">import</span> { useEffect } <span class="keyword">from</span> <span class="string">'react'</span>;
+
+<span class="keyword">function</span> PaymentButton() {
+    useEffect(() => {
+        <span class="comment">// 动态加载SDK</span>
+        <span class="keyword">const</span> script = document.createElement(<span class="string">'script'</span>);
+        script.src = <span class="string">'https://gateway.com/sdk/embed.js'</span>;
+        script.dataset.apiKey = <span class="string">'sk_live_YOUR_API_KEY_HERE'</span>;
+        document.head.appendChild(script);
+    }, []);
+
+    <span class="keyword">const</span> handlePay = () => {
+        window.CryptoPay.pay({
+            <span class="string">amount</span>: <span class="string">99</span>,
+            <span class="string">orderId</span>: <span class="string">`order_${Date.now()}`</span>,
+            <span class="string">productName</span>: <span class="string">'VIP会员服务'</span>
+        });
+    };
+
+    <span class="keyword">return</span> (
+        <span class="keyword">&lt;button</span> <span class="string">onClick={handlePay}</span><span class="keyword">&gt;</span>
+            购买VIP会员 - ¥99
+        <span class="keyword">&lt;/button&gt;</span>
+    );
+}</pre>
+                </div>
+            </div>
+
+            <div id="vue-tab" class="tab-content">
+                <h3 style="color: #2d3748; margin-bottom: 15px;">Vue 应用集成</h3>
+                <div class="code-section">
+                    <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    <pre><span class="keyword">&lt;template&gt;</span>
+  <span class="keyword">&lt;button</span> <span class="string">@click="handlePay"</span><span class="keyword">&gt;</span>购买VIP会员 - ¥99<span class="keyword">&lt;/button&gt;</span>
+<span class="keyword">&lt;/template&gt;</span>
+
+<span class="keyword">&lt;script&gt;</span>
+<span class="keyword">export default</span> {
+  mounted() {
+    <span class="comment">// 动态加载SDK</span>
+    <span class="keyword">const</span> script = document.createElement(<span class="string">'script'</span>);
+    script.src = <span class="string">'https://gateway.com/sdk/embed.js'</span>;
+    script.dataset.apiKey = <span class="string">'sk_live_YOUR_API_KEY_HERE'</span>;
+    document.head.appendChild(script);
+  },
+  methods: {
+    handlePay() {
+      window.CryptoPay.quickPay(
+        <span class="string">99</span>,                    <span class="comment">// 金额</span>
+        <span class="string">`order_${Date.now()}`</span>, <span class="comment">// 订单ID</span>
+        <span class="string">'VIP会员服务'</span>           <span class="comment">// 商品名称</span>
+      );
+    }
+  }
+}
+<span class="keyword">&lt;/script&gt;</span></pre>
+                </div>
+            </div>
+
+            <div id="vanilla-tab" class="tab-content">
+                <h3 style="color: #2d3748; margin-bottom: 15px;">原生 JavaScript 集成</h3>
+                <div class="code-section">
+                    <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    <pre><span class="comment">// 1. 动态加载SDK</span>
+<span class="keyword">function</span> loadCryptoPaySDK() {
+    <span class="keyword">return new</span> Promise((resolve) => {
+        <span class="keyword">const</span> script = document.createElement(<span class="string">'script'</span>);
+        script.src = <span class="string">'https://gateway.com/sdk/embed.js'</span>;
+        script.dataset.apiKey = <span class="string">'sk_live_YOUR_API_KEY_HERE'</span>;
+        script.onload = resolve;
+        document.head.appendChild(script);
+    });
+}
+
+<span class="comment">// 2. 初始化并使用</span>
+loadCryptoPaySDK().then(() => {
+    <span class="comment">// SDK加载完成，可以使用了</span>
+    document.getElementById(<span class="string">'pay-btn'</span>).onclick = () => {
+        CryptoPay.pay({
+            <span class="string">amount</span>: <span class="string">99</span>,
+            <span class="string">orderId</span>: <span class="string">'order_' + Date.now()</span>,
+            <span class="string">productName</span>: <span class="string">'VIP会员服务'</span>,
+            <span class="string">onSuccess</span>: (data) => {
+                alert(<span class="string">'支付成功！订单号：'</span> + data.orderId);
+            }
+        });
+    };
+});</pre>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px; padding-top: 30px; border-top: 1px solid #e2e8f0;">
+            <p style="color: #718096; margin-bottom: 15px;">
+                🎯 <strong>开发提示：</strong> 这个演示运行在测试模式下，不会产生真实交易
+            </p>
+            <p style="color: #718096; font-size: 0.9rem;">
+                📚 更多集成方式请查看 <a href="../README.md" style="color: #667eea;">完整文档</a> |
+                🔧 <a href="simple-integration.html" style="color: #667eea;">标准集成示例</a> |
+                💼 <a href="subscription-service.html" style="color: #667eea;">订阅服务示例</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // 演示支付功能
+        function quickPayDemo() {
+            const statusEl = document.getElementById('payment-status');
+            
+            // 显示支付中状态
+            statusEl.innerHTML = '<div class="status pending">🔄 正在处理支付请求...</div>';
+            
+            // 模拟支付流程
+            setTimeout(() => {
+                if (typeof CryptoPay !== 'undefined') {
+                    // 使用真实SDK
+                    CryptoPay.quickPay(99, 'demo_order_' + Date.now(), 'VIP会员服务演示', {
+                        onSuccess: (data) => {
+                            statusEl.innerHTML = `<div class="status success">✅ 支付成功！订单号：${data.orderId}</div>`;
+                        },
+                        onError: (error) => {
+                            statusEl.innerHTML = `<div class="status error">❌ 支付失败：${error.message}</div>`;
+                        },
+                        onCancel: () => {
+                            statusEl.innerHTML = '<div class="status error">❌ 支付已取消</div>';
+                        }
+                    });
+                } else {
+                    // 模拟支付成功
+                    statusEl.innerHTML = '<div class="status success">✅ 支付成功！订单号：demo_order_' + Date.now() + '</div>';
+                }
+            }, 1000);
+        }
+
+        // 标签页切换
+        function showTab(tabName) {
+            // 隐藏所有标签页内容
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // 移除所有标签的active状态
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // 显示选中的标签页
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // 复制代码功能
+        function copyCode(button) {
+            const codeBlock = button.nextElementSibling;
+            const text = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '已复制!';
+                button.style.background = '#48bb78';
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = '#4a5568';
+                }, 2000);
+            });
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📄 一行代码集成演示页面加载完成');
+            console.log('🔑 使用的API密钥: sk_live_YOUR_API_KEY_HERE');
+            console.log('💡 点击支付按钮体验一行代码支付功能');
+            
+            // 检查SDK是否加载成功
+            setTimeout(() => {
+                if (typeof CryptoPay !== 'undefined') {
+                    console.log('✅ CryptoPay SDK 加载成功');
+                } else {
+                    console.log('⚠️  CryptoPay SDK 未加载，将使用模拟支付');
+                }
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
