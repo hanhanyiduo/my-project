@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一行代码集成演示 - 开发者如何嵌入收款网关</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .demo-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-section h2 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .highlight {
+            background: #ffd700;
+            color: #000;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .service-demo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .service-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .service-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .buy-button {
+            background: #ffffff;
+            color: #667eea;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .buy-button:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .step {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .step h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        .integration-flow {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .flow-step {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            position: relative;
+        }
+
+        .flow-step::after {
+            content: '→';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            color: #3498db;
+        }
+
+        .flow-step:last-child::after {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-section">
+        <h2>🚀 一行代码集成加密货币收款网关</h2>
+        <p><strong>开发者只需要一行代码就能为他们的服务添加加密货币支付功能！</strong></p>
+
+        <div class="integration-flow">
+            <div class="flow-step">
+                <h4>1. 引入SDK</h4>
+                <p>添加一个script标签</p>
+            </div>
+            <div class="flow-step">
+                <h4>2. 调用支付</h4>
+                <p>一行代码实现支付</p>
+            </div>
+            <div class="flow-step">
+                <h4>3. 自动激活</h4>
+                <p>支付成功后自动激活服务</p>
+            </div>
+            <div class="flow-step">
+                <h4>4. 用户使用</h4>
+                <p>用户立即享受服务</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <h4>步骤1: 引入SDK</h4>
+            <div class="code-block">
+&lt;script src="https://your-domain.com/sdk/crypto-payment-sdk.js"&gt;&lt;/script&gt;
+            </div>
+        </div>
+
+        <div class="step">
+            <h4>步骤2: 一行代码实现支付</h4>
+            <div class="code-block">
+<span class="highlight">CryptoPayment.quickPay(
+    'sk_live_your_api_key',           // 您的API密钥
+    'https://your-payment-gateway.com', // 支付网关地址
+    299,                              // 服务价格(CNY)
+    'order_' + Date.now(),           // 订单ID
+    '专业版AI服务'                   // 服务名称
+);</span>
+            </div>
+        </div>
+
+        <div class="success-message">
+            <strong>就是这么简单！</strong> 用户点击购买按钮后，会自动弹出支付界面，支付完成后您的服务会自动激活。
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <h2>🎯 实际应用场景演示</h2>
+        <p>以下是几个真实的服务订阅场景，展示开发者如何集成：</p>
+
+        <div class="service-demo">
+            <div class="service-card">
+                <h3>🤖 AI写作助手</h3>
+                <div class="price">¥99</div>
+                <p>月度订阅</p>
+                <ul style="text-align: left; margin: 15px 0;">
+                    <li>智能文章生成</li>
+                    <li>多语言翻译</li>
+                    <li>内容优化建议</li>
+                </ul>
+                <button class="buy-button" onclick="buyAIService()">
+                    立即订阅
+                </button>
+            </div>
+
+            <div class="service-card">
+                <h3>☁️ 云存储服务</h3>
+                <div class="price">¥199</div>
+                <p>年度套餐</p>
+                <ul style="text-align: left; margin: 15px 0;">
+                    <li>1TB云存储空间</li>
+                    <li>文件同步备份</li>
+                    <li>多设备访问</li>
+                </ul>
+                <button class="buy-button" onclick="buyCloudStorage()">
+                    立即购买
+                </button>
+            </div>
+
+            <div class="service-card">
+                <h3>📊 数据分析平台</h3>
+                <div class="price">¥599</div>
+                <p>企业版</p>
+                <ul style="text-align: left; margin: 15px 0;">
+                    <li>高级数据可视化</li>
+                    <li>自定义报表</li>
+                    <li>API接口访问</li>
+                </ul>
+                <button class="buy-button" onclick="buyDataAnalytics()">
+                    立即购买
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <h2>💻 开发者集成代码示例</h2>
+        
+        <h3>AI写作助手集成代码：</h3>
+        <div class="code-block">
+&lt;!-- AI写作助手网站 --&gt;
+&lt;button onclick="buyAIService()"&gt;订阅AI写作助手 - ¥99/月&lt;/button&gt;
+
+&lt;script src="https://payment-gateway.com/sdk/crypto-payment-sdk.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+function buyAIService() {
+    // <span class="highlight">一行代码实现支付</span>
+    CryptoPayment.quickPay(
+        'sk_live_ai_writer_key_123456',  // AI写作助手的API密钥
+        'https://payment-gateway.com',   // 支付网关
+        99,                              // 月费99元
+        'ai_writer_' + Date.now(),      // 订单ID
+        'AI写作助手月度订阅'             // 服务名称
+    );
+}
+
+// 支付成功后自动激活AI服务
+CryptoPayment.init({
+    apiKey: 'sk_live_ai_writer_key_123456',
+    baseUrl: 'https://payment-gateway.com',
+    onSuccess: function(paymentData) {
+        // 支付成功，激活AI写作服务
+        fetch('/api/activate-ai-service', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                userId: getCurrentUserId(),
+                orderId: paymentData.order_id,
+                plan: 'monthly'
+            })
+        }).then(() => {
+            alert('AI写作助手已激活！现在可以开始使用了。');
+            window.location.href = '/dashboard';
+        });
+    }
+});
+&lt;/script&gt;
+        </div>
+
+        <h3>云存储服务集成代码：</h3>
+        <div class="code-block">
+&lt;!-- 云存储服务网站 --&gt;
+&lt;button onclick="buyCloudStorage()"&gt;购买云存储 - ¥199/年&lt;/button&gt;
+
+&lt;script&gt;
+function buyCloudStorage() {
+    // <span class="highlight">一行代码实现支付</span>
+    CryptoPayment.quickPay(
+        'sk_live_cloud_storage_key_789',  // 云存储服务的API密钥
+        'https://payment-gateway.com',    // 支付网关
+        199,                              // 年费199元
+        'cloud_' + Date.now(),           // 订单ID
+        '1TB云存储年度套餐'               // 服务名称
+    );
+}
+&lt;/script&gt;
+        </div>
+
+        <h3>数据分析平台集成代码：</h3>
+        <div class="code-block">
+&lt;!-- 数据分析平台网站 --&gt;
+&lt;button onclick="buyDataAnalytics()"&gt;购买企业版 - ¥599&lt;/button&gt;
+
+&lt;script&gt;
+function buyDataAnalytics() {
+    // <span class="highlight">一行代码实现支付</span>
+    CryptoPayment.quickPay(
+        'sk_live_analytics_key_456',     // 数据分析平台的API密钥
+        'https://payment-gateway.com',   // 支付网关
+        599,                             // 企业版599元
+        'analytics_' + Date.now(),       // 订单ID
+        '数据分析平台企业版'             // 服务名称
+    );
+}
+&lt;/script&gt;
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <h2>🔄 自动化服务订阅流程</h2>
+        <p>支付网关会自动处理整个服务订阅流程：</p>
+
+        <div class="integration-flow">
+            <div class="flow-step">
+                <h4>用户点击购买</h4>
+                <p>调用quickPay函数</p>
+            </div>
+            <div class="flow-step">
+                <h4>显示支付界面</h4>
+                <p>美观的二维码界面</p>
+            </div>
+            <div class="flow-step">
+                <h4>用户扫码支付</h4>
+                <p>使用USDT等数字货币</p>
+            </div>
+            <div class="flow-step">
+                <h4>区块链确认</h4>
+                <p>自动检测支付状态</p>
+            </div>
+            <div class="flow-step">
+                <h4>回调通知</h4>
+                <p>通知开发者支付成功</p>
+            </div>
+            <div class="flow-step">
+                <h4>服务自动激活</h4>
+                <p>用户立即可以使用</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <h4>开发者后端处理支付成功回调：</h4>
+            <div class="code-block">
+// Node.js 后端处理支付成功回调
+app.post('/api/payment/callback', (req, res) => {
+    const { order_id, trade_id, status, amount } = req.body;
+    
+    if (status === 'success') {
+        // <span class="highlight">自动激活用户服务</span>
+        await activateUserService(order_id, amount);
+        
+        // 发送确认邮件
+        await sendConfirmationEmail(order_id);
+        
+        // 记录支付日志
+        await logPayment(order_id, trade_id, amount);
+        
+        console.log(`服务已自动激活: ${order_id}`);
+    }
+    
+    res.json({ message: 'success' });
+});
+
+async function activateUserService(orderId, amount) {
+    // 根据订单金额判断服务类型
+    let serviceType;
+    if (amount === 99) serviceType = 'ai_writer_monthly';
+    else if (amount === 199) serviceType = 'cloud_storage_yearly';
+    else if (amount === 599) serviceType = 'analytics_enterprise';
+    
+    // 激活对应服务
+    await database.updateUserService(orderId, {
+        status: 'active',
+        serviceType: serviceType,
+        activatedAt: new Date(),
+        expiresAt: calculateExpiryDate(serviceType)
+    });
+    
+    console.log(`用户服务已激活: ${serviceType}`);
+}
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <h2>🎉 功能完整性总结</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+            <div style="background: #d4edda; padding: 15px; border-radius: 8px;">
+                <h4>✅ 一行代码集成</h4>
+                <p>quickPay()函数，极简集成</p>
+            </div>
+            <div style="background: #d4edda; padding: 15px; border-radius: 8px;">
+                <h4>✅ API密钥认证</h4>
+                <p>安全的API密钥管理系统</p>
+            </div>
+            <div style="background: #d4edda; padding: 15px; border-radius: 8px;">
+                <h4>✅ 自动化流程</h4>
+                <p>支付成功后自动激活服务</p>
+            </div>
+            <div style="background: #d4edda; padding: 15px; border-radius: 8px;">
+                <h4>✅ 美观界面</h4>
+                <p>现代化支付界面设计</p>
+            </div>
+            <div style="background: #d4edda; padding: 15px; border-radius: 8px;">
+                <h4>✅ 实时状态</h4>
+                <p>自动轮询支付状态更新</p>
+            </div>
+            <div style="background: #d4edda; padding: 15px; border-radius: 8px;">
+                <h4>✅ 回调通知</h4>
+                <p>支付成功自动回调开发者</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入实际的SDK进行演示 -->
+    <script src="payment-link-mvp/sdk/crypto-payment-sdk.js"></script>
+    
+    <script>
+        // 配置SDK用于演示
+        CryptoPayment.init({
+            apiKey: 'sk_live_demo_key_12345678901234567890abcdef',
+            baseUrl: 'http://localhost:8080',
+            onSuccess: function(paymentData) {
+                alert('🎉 支付成功！服务已自动激活\n订单号: ' + paymentData.order_id);
+                console.log('支付成功:', paymentData);
+            },
+            onError: function(error) {
+                alert('❌ 支付失败: ' + error.message);
+                console.error('支付失败:', error);
+            }
+        });
+
+        // AI写作助手购买
+        function buyAIService() {
+            CryptoPayment.quickPay(
+                'sk_live_demo_key_12345678901234567890abcdef',
+                'http://localhost:8080',
+                99,
+                'ai_writer_' + Date.now(),
+                'AI写作助手月度订阅'
+            );
+        }
+
+        // 云存储服务购买
+        function buyCloudStorage() {
+            CryptoPayment.quickPay(
+                'sk_live_demo_key_12345678901234567890abcdef',
+                'http://localhost:8080',
+                199,
+                'cloud_storage_' + Date.now(),
+                '1TB云存储年度套餐'
+            );
+        }
+
+        // 数据分析平台购买
+        function buyDataAnalytics() {
+            CryptoPayment.quickPay(
+                'sk_live_demo_key_12345678901234567890abcdef',
+                'http://localhost:8080',
+                599,
+                'analytics_enterprise_' + Date.now(),
+                '数据分析平台企业版'
+            );
+        }
+
+        console.log('🚀 一行代码嵌入收款网关演示页面已加载');
+        console.log('💡 开发者只需要调用 CryptoPayment.quickPay() 就能实现支付功能');
+    </script>
+</body>
+</html>

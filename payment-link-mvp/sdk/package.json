@@ -1,0 +1,51 @@
+{
+  "name": "crypto-payment-sdk",
+  "version": "1.0.0",
+  "description": "一行代码集成加密货币支付功能的JavaScript SDK",
+  "main": "crypto-payment-sdk.js",
+  "files": [
+    "crypto-payment-sdk.js",
+    "crypto-payment-sdk.min.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "uglifyjs crypto-payment-sdk.js -c -m -o crypto-payment-sdk.min.js --source-map --preamble '/*! CryptoPayment SDK v1.0.0 | (c) 2025 | MIT License */'",
+    "serve": "python -m http.server 8000",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "crypto",
+    "payment",
+    "bitcoin",
+    "usdt",
+    "trc20",
+    "blockchain",
+    "sdk",
+    "javascript",
+    "subscription",
+    "gateway"
+  ],
+  "author": "Your Name <your.email@example.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/crypto-payment-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/crypto-payment-sdk/issues"
+  },
+  "homepage": "https://github.com/your-org/crypto-payment-sdk#readme",
+  "devDependencies": {
+    "uglify-js": "^3.17.4"
+  },
+  "engines": {
+    "node": ">=12.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}
+

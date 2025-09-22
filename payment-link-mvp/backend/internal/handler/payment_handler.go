@@ -6,6 +6,7 @@ import (
 	"payment-link-mvp/internal/model"
 	"payment-link-mvp/internal/service"
 	"strconv"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -77,9 +78,20 @@ func (h *PaymentHandler) QueryOrderStatus(c *gin.Context) {
 		return
 	}
 
+	// 为SDK返回标准化的状态响应
 	c.JSON(http.StatusOK, gin.H{
+		"success": true,
 		"message": "查询订单状态成功",
-		"data":    paymentOrder,
+		"data": gin.H{
+			"trade_id":               paymentOrder.TradeID,
+			"order_id":               paymentOrder.OrderID,
+			"status":                 paymentOrder.Status,
+			"amount":                 paymentOrder.Amount,
+			"actual_amount":          paymentOrder.ActualAmount,
+			"block_transaction_id":   paymentOrder.BlockTransactionID,
+			"created_at":            paymentOrder.CreatedAt,
+			"updated_at":            paymentOrder.UpdatedAt,
+		},
 	})
 }
 
@@ -229,9 +241,17 @@ func (h *PaymentHandler) GetEpusdtPaymentURL(c *gin.Context) {
 	amount := c.Query("amount")
 	orderID := c.Query("order_id")
 	title := c.Query("title") // 支付链接标题
+	description := c.Query("description") // 可选描述
 
 	if amount == "" || orderID == "" || title == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "缺少必要参数: amount, order_id, title"})
+		return
+	}
+
+	// 验证金额格式
+	amountFloat, err := strconv.ParseFloat(amount, 64)
+	if err != nil || amountFloat <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "无效的金额格式"})
 		return
 	}
 
@@ -242,12 +262,22 @@ func (h *PaymentHandler) GetEpusdtPaymentURL(c *gin.Context) {
 		return
 	}
 
-	// 返回付款页面URL
+	// 为SDK返回增强的响应数据
 	c.JSON(http.StatusOK, gin.H{
-		"payment_url": response.Data.PaymentURL,
-		"trade_id":    response.Data.TradeID,
-		"order_id":    response.Data.OrderID,
-		"amount":      response.Data.Amount,
-		"expires_at":  response.Data.ExpirationTime,
+		"success":         true,
+		"message":         "支付订单创建成功",
+		"trade_id":        response.Data.TradeID,
+		"order_id":        response.Data.OrderID,
+		"title":           title,
+		"description":     description,
+		"amount":          response.Data.Amount,
+		"payment_amount":  response.Data.Amount, // USDT金额
+		"currency":        "USDT",
+		"payment_url":     response.Data.PaymentURL,
+		"payment_address": response.Data.PaymentAddress,
+		"qr_code":         response.Data.QRCode,
+		"expires_at":      response.Data.ExpirationTime,
+		"status":          "pending",
+		"created_at":      time.Now().Format(time.RFC3339),
 	})
 }

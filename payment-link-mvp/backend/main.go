@@ -47,6 +47,7 @@ func main() {
 	adminService := service.NewAdminService(db, epusdtService)
 	middlemanWalletService := service.NewMiddlemanWalletService(db, epusdtService, tronService, callbackService)
 	feeConfigService := service.NewFeeConfigService(db)
+	apiKeyService := service.NewAPIKeyService(db)
 
 	// 初始化支付服务配置
 	paymentConfig := &service.Config{
@@ -59,6 +60,8 @@ func main() {
 	userHandler := handler.NewUserHandler(userService)
 	paymentLinkHandler := handler.NewPaymentLinkHandler(paymentLinkService)
 	paymentHandler := handler.NewPaymentHandler(paymentService)
+	apiKeyHandler := handler.NewAPIKeyHandler(apiKeyService)
+	sdkHandler := handler.NewSDKHandler(apiKeyService, userService)
     adminHandler := handler.NewAdminHandler(adminService)
     adminEpusdtHandler := handler.NewAdminEpusdtHandler(epusdtService)
 	adminMiddlemanHandler := handler.NewAdminMiddlemanHandler(middlemanWalletService, feeConfigService)
@@ -76,6 +79,9 @@ func main() {
 
     // 静态文件服务（后端自身静态资源）
     r.Static("/static", "./static")
+
+    // SDK静态文件服务
+    r.Static("/sdk", "../sdk")
 
     // 前端打包后的静态资源（CRA 默认输出到 build/static）
     // 运行目录 backend/ 相对路径指向 ../frontend/build
@@ -107,6 +113,14 @@ func main() {
 			auth.POST("/user/payment-credential", userHandler.GeneratePaymentCredential)
 			auth.PUT("/user/payment-credential/regenerate", userHandler.RegeneratePaymentCredential)
 
+			// API密钥管理
+			auth.POST("/api-keys", apiKeyHandler.CreateAPIKey)
+			auth.GET("/api-keys", apiKeyHandler.ListAPIKeys)
+			auth.PUT("/api-keys/:id", apiKeyHandler.UpdateAPIKey)
+			auth.DELETE("/api-keys/:id", apiKeyHandler.RevokeAPIKey)
+			auth.POST("/api-keys/:id/regenerate", apiKeyHandler.RegenerateAPIKey)
+			auth.GET("/api-keys/stats", apiKeyHandler.GetAPIKeyStats)
+
 			// 支付链接管理
 			auth.POST("/payment-links", paymentLinkHandler.Create)
 			auth.GET("/payment-links", paymentLinkHandler.List)
@@ -116,6 +130,15 @@ func main() {
 			// 支付订单管理
 			auth.GET("/payment/orders", paymentHandler.GetUserPaymentOrders)
 			auth.GET("/payment/orders/:orderId", paymentHandler.GetPaymentOrder)
+		}
+
+		// SDK相关路由 - 需要认证
+		sdk := api.Group("/sdk")
+		sdk.Use(middleware.Auth())
+		{
+			sdk.GET("/integration-code", sdkHandler.GetIntegrationCode)
+			sdk.GET("/webhook-config", sdkHandler.GetWebhookConfig)
+			sdk.POST("/test-order", sdkHandler.GenerateTestOrder)
 		}
 
 		// 管理员路由 - 需要管理员权限
@@ -174,12 +197,18 @@ func main() {
 
 		// 支付相关路由（部分需要认证）
 		api.POST("/payment/create", paymentHandler.CreatePayment)            // 创建支付订单
-		api.GET("/payment/status/:tradeId", paymentHandler.QueryOrderStatus) // 查询订单状态
 		api.POST("/payment/notify", paymentHandler.HandleNotify)             // Epusdt回调
+
+		// SDK API路由 - 需要API密钥认证
+		sdkAPI := api.Group("/sdk")
+		sdkAPI.Use(middleware.APIKeyAuth(apiKeyService))
+		{
+			sdkAPI.GET("/payment/url", paymentHandler.GetEpusdtPaymentURL)          // 获取Epusdt付款页面URL
+			sdkAPI.GET("/payment/status/:tradeId", paymentHandler.QueryOrderStatus) // 查询订单状态
+		}
 
 		// 直接访问Epusdt付款页面 - 不需要认证
 		api.GET("/payment/redirect", paymentHandler.RedirectToEpusdtPayment) // 直接重定向到Epusdt付款页面
-		api.GET("/payment/url", paymentHandler.GetEpusdtPaymentURL)          // 获取Epusdt付款页面URL
 
 		// 公开支付页面 - 不需要认证
 		api.GET("/payment-links/public/:id", paymentLinkHandler.GetPublicPayment)

@@ -1,0 +1,31 @@
+{
+  "name": "crypto-payment-gateway-demo",
+  "version": "1.0.0",
+  "description": "加密货币支付网关演示服务器 - 一行代码集成支付功能",
+  "main": "demo-server.js",
+  "scripts": {
+    "start": "node demo-server.js",
+    "dev": "node demo-server.js",
+    "demo": "node demo-server.js"
+  },
+  "keywords": [
+    "cryptocurrency",
+    "payment",
+    "gateway",
+    "usdt",
+    "blockchain",
+    "sdk",
+    "integration"
+  ],
+  "author": "Payment Gateway Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
+

@@ -23,6 +23,8 @@ import {
   AccountBalanceWallet as WalletIcon,
   Settings as SettingsIcon,
   Logout as LogoutIcon,
+  Webhook as WebhookIcon,
+  Code as IntegrationIcon,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -40,6 +42,8 @@ const AdminNavigation: React.FC = () => {
     { text: '用户管理', icon: <PeopleIcon />, path: '/admin/users' },
     { text: '订单管理', icon: <OrdersIcon />, path: '/admin/orders' },
     { text: '中间人钱包', icon: <WalletIcon />, path: '/admin/middleman' },
+    { text: 'SDK集成', icon: <IntegrationIcon />, path: '/admin/sdk-integration' },
+    { text: 'Webhook配置', icon: <WebhookIcon />, path: '/admin/webhook' },
     { text: '系统设置', icon: <SettingsIcon />, path: '/admin/settings' },
   ];
 

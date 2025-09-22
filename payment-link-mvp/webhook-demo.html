@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webhook回调演示 - 完整流程测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: #b0b0b0;
+        }
+
+        .demo-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .demo-section h2 {
+            color: #00ff88;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .step {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .step h3 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .step-number {
+            background: #00ff88;
+            color: #1a1a2e;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-size: 16px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #00ff88;
+            box-shadow: 0 0 0 2px rgba(0, 255, 136, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff4757, #ff6b7a);
+        }
+
+        .log-area {
+            background: #000;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-success { background: #00ff88; }
+        .status-error { background: #ff4757; }
+        .status-warning { background: #ffa726; }
+        .status-info { background: #42a5f5; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .service-card {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: #00ff88;
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.2);
+        }
+
+        .service-card h4 {
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+
+        .service-card .price {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffffff;
+            margin: 15px 0;
+        }
+
+        .qr-code {
+            max-width: 200px;
+            height: auto;
+            margin: 20px auto;
+            border-radius: 10px;
+            background: white;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面标题 -->
+        <div class="header">
+            <h1>🔗 Webhook回调演示</h1>
+            <p>完整的支付-回调-服务开通流程演示</p>
+        </div>
+
+        <!-- 第一步：配置Webhook -->
+        <div class="demo-section">
+            <h2>🛠️ 第一步：配置Webhook</h2>
+            <div class="step">
+                <h3>
+                    <span class="step-number">1</span>
+                    配置开发者后端Webhook接收地址
+                </h3>
+                <div class="form-group">
+                    <label for="webhookUrl">Webhook URL:</label>
+                    <input type="text" id="webhookUrl" value="http://localhost:3000/webhook/payment" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="apiKey">API密钥:</label>
+                    <input type="text" id="apiKey" value="test_key_demo_2024_webhook_integration_example" readonly>
+                </div>
+                <button class="btn" onclick="configureWebhook()">配置Webhook</button>
+                <button class="btn btn-secondary" onclick="testWebhook()">测试Webhook</button>
+                <button class="btn btn-secondary" onclick="checkDeveloperServer()">检查开发者服务器</button>
+            </div>
+        </div>
+
+        <!-- 第二步：创建支付订单 -->
+        <div class="demo-section">
+            <h2>💰 第二步：创建支付订单</h2>
+            <div class="grid">
+                <div class="service-card" onclick="createPaymentOrder('basic', 29, '基础版VIP - 30天')">
+                    <h4>基础版VIP</h4>
+                    <div class="price">¥29</div>
+                    <p>30天有效期</p>
+                    <p>基础功能解锁</p>
+                </div>
+                <div class="service-card" onclick="createPaymentOrder('pro', 99, '专业版VIP - 90天')">
+                    <h4>专业版VIP</h4>
+                    <div class="price">¥99</div>
+                    <p>90天有效期</p>
+                    <p>专业功能解锁</p>
+                </div>
+                <div class="service-card" onclick="createPaymentOrder('enterprise', 299, '企业版VIP - 365天')">
+                    <h4>企业版VIP</h4>
+                    <div class="price">¥299</div>
+                    <p>365天有效期</p>
+                    <p>全功能解锁</p>
+                </div>
+                <div class="service-card" onclick="createPaymentOrder('balance', 50, '账户充值')">
+                    <h4>账户充值</h4>
+                    <div class="price">¥50</div>
+                    <p>余额充值</p>
+                    <p>灵活使用</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第三步：支付信息 -->
+        <div class="demo-section" id="paymentSection" style="display: none;">
+            <h2>📱 第三步：扫码支付</h2>
+            <div class="step">
+                <h3>
+                    <span class="step-number">3</span>
+                    支付信息
+                </h3>
+                <div id="paymentInfo"></div>
+                <button class="btn" onclick="simulatePayment()">模拟支付完成</button>
+                <button class="btn btn-secondary" onclick="checkPaymentStatus()">查询支付状态</button>
+            </div>
+        </div>
+
+        <!-- 第四步：Webhook回调 -->
+        <div class="demo-section">
+            <h2>🔔 第四步：监控Webhook回调</h2>
+            <div class="step">
+                <h3>
+                    <span class="step-number">4</span>
+                    实时日志监控
+                </h3>
+                <div class="form-group">
+                    <label>系统状态:</label>
+                    <div id="systemStatus">
+                        <span class="status-indicator status-info"></span>支付演示服务器: <span id="paymentServerStatus">检查中...</span><br>
+                        <span class="status-indicator status-info"></span>开发者后端服务器: <span id="developerServerStatus">检查中...</span><br>
+                        <span class="status-indicator status-info"></span>Webhook配置: <span id="webhookConfigStatus">检查中...</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>实时日志:</label>
+                    <div class="log-area" id="logArea"></div>
+                </div>
+                <button class="btn btn-secondary" onclick="clearLogs()">清空日志</button>
+                <button class="btn btn-secondary" onclick="checkWebhookLogs()">查看Webhook日志</button>
+                <button class="btn btn-secondary" onclick="checkUserStatus()">查看用户状态</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTradeId = null;
+        let logArea = document.getElementById('logArea');
+
+        // 添加日志
+        function addLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}\n`;
+            logArea.textContent += logEntry;
+            logArea.scrollTop = logArea.scrollHeight;
+            
+            // 同时输出到控制台
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        // 清空日志
+        function clearLogs() {
+            logArea.textContent = '';
+            addLog('日志已清空', 'info');
+        }
+
+        // 检查服务器状态
+        async function checkServerStatus() {
+            try {
+                // 检查支付演示服务器
+                const paymentResponse = await fetch('http://localhost:4000/health');
+                if (paymentResponse.ok) {
+                    document.getElementById('paymentServerStatus').textContent = '运行正常';
+                    document.getElementById('paymentServerStatus').previousElementSibling.className = 'status-indicator status-success';
+                }
+            } catch (error) {
+                document.getElementById('paymentServerStatus').textContent = '离线';
+                document.getElementById('paymentServerStatus').previousElementSibling.className = 'status-indicator status-error';
+            }
+
+            try {
+                // 检查开发者后端服务器
+                const developerResponse = await fetch('http://localhost:3000/health');
+                if (developerResponse.ok) {
+                    document.getElementById('developerServerStatus').textContent = '运行正常';
+                    document.getElementById('developerServerStatus').previousElementSibling.className = 'status-indicator status-success';
+                }
+            } catch (error) {
+                document.getElementById('developerServerStatus').textContent = '离线';
+                document.getElementById('developerServerStatus').previousElementSibling.className = 'status-indicator status-error';
+            }
+        }
+
+        // 配置Webhook
+        async function configureWebhook() {
+            try {
+                addLog('正在配置Webhook...', 'info');
+                
+                const response = await fetch('http://localhost:4000/api/webhook/config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': document.getElementById('apiKey').value
+                    },
+                    body: JSON.stringify({
+                        webhook_url: document.getElementById('webhookUrl').value
+                    })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    addLog('✅ Webhook配置成功: ' + data.webhook_url, 'success');
+                    document.getElementById('webhookConfigStatus').textContent = '已配置';
+                    document.getElementById('webhookConfigStatus').previousElementSibling.className = 'status-indicator status-success';
+                } else {
+                    addLog('❌ Webhook配置失败: ' + data.error, 'error');
+                }
+            } catch (error) {
+                addLog('❌ 配置Webhook时发生错误: ' + error.message, 'error');
+            }
+        }
+
+        // 测试Webhook
+        async function testWebhook() {
+            try {
+                addLog('正在发送测试Webhook...', 'info');
+                
+                const response = await fetch('http://localhost:4000/api/webhook/test', {
+                    method: 'POST',
+                    headers: {
+                        'X-API-Key': document.getElementById('apiKey').value
+                    }
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    addLog('✅ 测试Webhook发送成功: ' + data.test_data.trade_id, 'success');
+                } else {
+                    addLog('❌ 测试Webhook失败: ' + data.error, 'error');
+                }
+            } catch (error) {
+                addLog('❌ 测试Webhook时发生错误: ' + error.message, 'error');
+            }
+        }
+
+        // 检查开发者服务器
+        async function checkDeveloperServer() {
+            try {
+                const response = await fetch('http://localhost:3000/health');
+                const data = await response.json();
+                addLog('📡 开发者服务器状态: ' + data.message, 'info');
+                window.open('http://localhost:3000', '_blank');
+            } catch (error) {
+                addLog('❌ 开发者服务器检查失败: ' + error.message, 'error');
+            }
+        }
+
+        // 创建支付订单
+        async function createPaymentOrder(type, amount, title) {
+            try {
+                addLog(`正在创建支付订单: ${title} - ¥${amount}`, 'info');
+                
+                const orderId = `${type}_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+                const response = await fetch(`http://localhost:4000/api/payment/url?order_id=${orderId}&amount=${amount}&title=${encodeURIComponent(title)}`, {
+                    headers: {
+                        'X-API-Key': document.getElementById('apiKey').value
+                    }
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    currentTradeId = data.trade_id;
+                    addLog('✅ 支付订单创建成功: ' + data.trade_id, 'success');
+                    
+                    // 显示支付信息
+                    displayPaymentInfo(data);
+                } else {
+                    addLog('❌ 创建支付订单失败: ' + data.error, 'error');
+                }
+            } catch (error) {
+                addLog('❌ 创建支付订单时发生错误: ' + error.message, 'error');
+            }
+        }
+
+        // 显示支付信息
+        function displayPaymentInfo(paymentData) {
+            const paymentSection = document.getElementById('paymentSection');
+            const paymentInfo = document.getElementById('paymentInfo');
+            
+            paymentInfo.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <p><strong>订单ID:</strong> ${paymentData.order_id}</p>
+                        <p><strong>交易ID:</strong> ${paymentData.trade_id}</p>
+                        <p><strong>金额:</strong> ¥${paymentData.amount}</p>
+                        <p><strong>标题:</strong> ${paymentData.title}</p>
+                        <p><strong>支付地址:</strong> ${paymentData.payment_info.address}</p>
+                        <p><strong>USDT金额:</strong> ${paymentData.payment_info.amount} ${paymentData.payment_info.currency}</p>
+                        <p><strong>支付链接:</strong> <a href="${paymentData.payment_url}" target="_blank" style="color: #00ff88;">打开支付页面</a></p>
+                    </div>
+                    <div style="text-align: center;">
+                        <img src="${paymentData.payment_info.qrCodeUrl}" alt="支付二维码" class="qr-code">
+                        <p>扫码支付</p>
+                    </div>
+                </div>
+            `;
+            
+            paymentSection.style.display = 'block';
+        }
+
+        // 模拟支付完成
+        async function simulatePayment() {
+            if (!currentTradeId) {
+                addLog('❌ 请先创建支付订单', 'error');
+                return;
+            }
+
+            try {
+                addLog('正在模拟支付完成...', 'info');
+                
+                const response = await fetch(`http://localhost:4000/api/demo/complete-payment/${currentTradeId}`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    addLog('✅ 支付完成模拟成功！', 'success');
+                    addLog(`🔗 交易哈希: ${data.transaction_hash}`, 'info');
+                    addLog('📤 正在触发Webhook回调...', 'info');
+                    
+                    // 延迟检查Webhook结果
+                    setTimeout(() => {
+                        checkUserStatus();
+                        checkWebhookLogs();
+                    }, 2000);
+                } else {
+                    addLog('❌ 模拟支付失败: ' + data.error, 'error');
+                }
+            } catch (error) {
+                addLog('❌ 模拟支付时发生错误: ' + error.message, 'error');
+            }
+        }
+
+        // 查询支付状态
+        async function checkPaymentStatus() {
+            if (!currentTradeId) {
+                addLog('❌ 请先创建支付订单', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:4000/api/payment/status/${currentTradeId}`);
+                const data = await response.json();
+                
+                addLog(`📊 支付状态: ${data.status}`, 'info');
+                addLog(`📝 订单信息: ${data.title} - ¥${data.amount}`, 'info');
+                if (data.transaction_hash) {
+                    addLog(`🔗 交易哈希: ${data.transaction_hash}`, 'info');
+                }
+            } catch (error) {
+                addLog('❌ 查询支付状态失败: ' + error.message, 'error');
+            }
+        }
+
+        // 查看Webhook日志
+        async function checkWebhookLogs() {
+            try {
+                const response = await fetch('http://localhost:4000/api/webhook/logs', {
+                    headers: {
+                        'X-API-Key': document.getElementById('apiKey').value
+                    }
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    addLog(`📋 Webhook日志记录数: ${data.total}`, 'info');
+                    data.logs.forEach(log => {
+                        const status = log.error ? '失败' : '成功';
+                        const statusIcon = log.error ? '❌' : '✅';
+                        addLog(`${statusIcon} ${log.trade_id} -> ${status} (${new Date(log.created_at).toLocaleTimeString()})`, 'info');
+                    });
+                } else {
+                    addLog('❌ 获取Webhook日志失败: ' + data.error, 'error');
+                }
+            } catch (error) {
+                addLog('❌ 获取Webhook日志时发生错误: ' + error.message, 'error');
+            }
+        }
+
+        // 查看用户状态
+        async function checkUserStatus() {
+            try {
+                const response = await fetch('http://localhost:3000/api/check-vip/user_123');
+                const data = await response.json();
+                
+                addLog('👤 用户状态更新:', 'info');
+                addLog(`  VIP等级: ${data.vip_status}`, 'info');
+                addLog(`  VIP状态: ${data.vip_active ? '有效' : '无效'}`, 'info');
+                addLog(`  账户余额: ¥${data.balance}`, 'info');
+                if (data.expires_at) {
+                    addLog(`  到期时间: ${new Date(data.expires_at).toLocaleString()}`, 'info');
+                    addLog(`  剩余天数: ${data.days_remaining}天`, 'info');
+                }
+            } catch (error) {
+                addLog('❌ 获取用户状态失败: ' + error.message, 'error');
+            }
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            addLog('🚀 Webhook演示系统已启动', 'info');
+            addLog('💡 使用说明:', 'info');
+            addLog('  1. 首先配置Webhook地址', 'info');
+            addLog('  2. 选择服务类型创建支付订单', 'info');
+            addLog('  3. 模拟支付完成', 'info');
+            addLog('  4. 观察Webhook回调和服务开通结果', 'info');
+            addLog('', 'info');
+            
+            // 检查服务器状态
+            checkServerStatus();
+            
+            // 定期更新服务器状态
+            setInterval(checkServerStatus, 30000);
+        };
+    </script>
+</body>
+</html>
+

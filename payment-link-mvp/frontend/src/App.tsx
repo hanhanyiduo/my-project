@@ -26,7 +26,11 @@ import AdminUsersPage from './pages/AdminUsersPage';
 import AdminOrdersPage from './pages/AdminOrdersPage';
 import AdminMiddlemanPage from './pages/AdminMiddlemanPage';
 import AdminSettingsPage from './pages/AdminSettingsPage';
+import WebhookConfigPage from './pages/WebhookConfigPage';
 import PaymentCredentialPage from './pages/PaymentCredentialPage';
+import SDKIntegrationPage from './pages/SDKIntegrationPage';
+import DemoPage from './pages/DemoPage';
+import LiveSDKDemoPage from './pages/LiveSDKDemoPage';
 import PrivateRoute from './components/PrivateRoute';
 import AdminRoute from './components/AdminRoute';
 import { geekTheme, lightGeekTheme } from './theme';
@@ -60,6 +64,8 @@ function App() {
           </Box>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/demo" element={<DemoPage />} />
+            <Route path="/sdk-demo" element={<LiveSDKDemoPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/dashboard" element={
@@ -94,6 +100,16 @@ function App() {
             <Route path="/admin/middleman" element={
               <AdminRoute>
                 <AdminMiddlemanPage />
+              </AdminRoute>
+            } />
+            <Route path="/admin/sdk-integration" element={
+              <AdminRoute>
+                <SDKIntegrationPage />
+              </AdminRoute>
+            } />
+            <Route path="/admin/webhook" element={
+              <AdminRoute>
+                <WebhookConfigPage />
               </AdminRoute>
             } />
             <Route path="/admin/settings" element={

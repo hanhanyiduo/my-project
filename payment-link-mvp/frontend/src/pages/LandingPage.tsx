@@ -50,6 +50,30 @@ const LandingPage: React.FC = () => {
           <Button 
             color="inherit" 
             component={RouterLink} 
+            to="/demo"
+            sx={{ 
+              color: '#8a2be2',
+              fontWeight: 'bold',
+              '&:hover': { backgroundColor: 'rgba(138, 43, 226, 0.1)' }
+            }}
+          >
+            功能演示
+          </Button>
+          <Button 
+            color="inherit" 
+            component={RouterLink} 
+            to="/sdk-demo"
+            sx={{ 
+              color: '#ff6b35',
+              fontWeight: 'bold',
+              '&:hover': { backgroundColor: 'rgba(255, 107, 53, 0.1)' }
+            }}
+          >
+            🚀 一行代码
+          </Button>
+          <Button 
+            color="inherit" 
+            component={RouterLink} 
             to="/login"
             sx={{ 
               color: '#b0b0b0',
@@ -107,31 +131,56 @@ const LandingPage: React.FC = () => {
           >
             无需编程知识，轻松创建支付链接，接收USDT付款
           </Typography>
-          <Button
-            variant="contained"
-            size="large"
-            component={RouterLink}
-            to="/register"
-            sx={{ 
-              mt: 3,
-              background: 'linear-gradient(45deg, #00ff88, #00ccff)',
-              color: '#000',
-              fontWeight: 'bold',
-              px: 6,
-              py: 2,
-              borderRadius: 3,
-              textTransform: 'none',
-              fontSize: '1.2rem',
-              boxShadow: '0 8px 32px rgba(0, 255, 136, 0.3)',
-              '&:hover': {
-                background: 'linear-gradient(45deg, #00cc6a, #0099cc)',
-                boxShadow: '0 12px 40px rgba(0, 255, 136, 0.4)',
-                transform: 'translateY(-2px)'
-              }
-            }}
-          >
-            立即开始
-          </Button>
+          <Box sx={{ mt: 3, display: 'flex', gap: 3, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Button
+              variant="contained"
+              size="large"
+              component={RouterLink}
+              to="/sdk-demo"
+              sx={{ 
+                background: 'linear-gradient(45deg, #ff6b35, #f7931e)',
+                color: '#fff',
+                fontWeight: 'bold',
+                px: 6,
+                py: 2,
+                borderRadius: 3,
+                textTransform: 'none',
+                fontSize: '1.2rem',
+                boxShadow: '0 8px 32px rgba(255, 107, 53, 0.4)',
+                '&:hover': {
+                  background: 'linear-gradient(45deg, #e55a2b, #d6821a)',
+                  boxShadow: '0 12px 40px rgba(255, 107, 53, 0.6)',
+                  transform: 'translateY(-2px)'
+                }
+              }}
+            >
+              🚀 一行代码演示
+            </Button>
+            <Button
+              variant="contained"
+              size="large"
+              component={RouterLink}
+              to="/register"
+              sx={{ 
+                background: 'linear-gradient(45deg, #00ff88, #00ccff)',
+                color: '#000',
+                fontWeight: 'bold',
+                px: 6,
+                py: 2,
+                borderRadius: 3,
+                textTransform: 'none',
+                fontSize: '1.2rem',
+                boxShadow: '0 8px 32px rgba(0, 255, 136, 0.3)',
+                '&:hover': {
+                  background: 'linear-gradient(45deg, #00cc6a, #0099cc)',
+                  boxShadow: '0 12px 40px rgba(0, 255, 136, 0.4)',
+                  transform: 'translateY(-2px)'
+                }
+              }}
+            >
+              立即开始
+            </Button>
+          </Box>
         </Box>
 
         {/* Features Section */}

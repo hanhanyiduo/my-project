@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单集成示例 - 加密货币支付SDK</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #f5f5f5;
+        }
+
+        .demo-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+
+        .code-example {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .pay-button {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .pay-button:hover {
+            background: linear-gradient(45deg, #0056b3, #004085);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3);
+        }
+
+        .result {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin: 5px 0;
+        }
+
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.pending { background: #fff3cd; color: #856404; }
+
+        .highlight { background: #ffeb3b; padding: 2px 4px; }
+    </style>
+</head>
+<body>
+    <div class="demo-card">
+        <h2>🚀 一行代码支付演示</h2>
+        <p>这是最简单的集成方式，只需要一行JavaScript代码：</p>
+        
+        <div class="code-example">
+CryptoPayment.quickPay('sk_live_demo_key', 'http://localhost:8080', 100, 'order_123', '商品名称');
+        </div>
+
+        <button class="pay-button" onclick="quickPayDemo()">
+            体验一行代码支付
+        </button>
+
+        <div id="quickPayResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="demo-card">
+        <h2>⚙️ 完整配置演示</h2>
+        <p>更灵活的配置方式，支持回调函数和自定义选项：</p>
+
+        <div class="input-group">
+            <label>商品名称</label>
+            <input type="text" id="productName" value="VIP会员服务" placeholder="请输入商品名称">
+        </div>
+
+        <div class="input-group">
+            <label>支付金额 (CNY)</label>
+            <input type="number" id="amount" value="299" placeholder="请输入金额">
+        </div>
+
+        <div class="input-group">
+            <label>订单ID</label>
+            <input type="text" id="orderId" value="" placeholder="自动生成" readonly>
+        </div>
+
+        <div class="code-example">
+CryptoPayment.init({
+    apiKey: 'sk_live_demo_key',
+    baseUrl: 'http://localhost:8080',
+    onSuccess: function(data) {
+        console.log('支付成功', data);
+    },
+    onError: function(error) {
+        console.log('支付失败', error);
+    }
+});
+
+CryptoPayment.pay({
+    amount: 299,
+    orderId: 'order_' + Date.now(),
+    title: 'VIP会员服务'
+});
+        </div>
+
+        <button class="pay-button" onclick="configuredPayDemo()">
+            体验完整配置支付
+        </button>
+
+        <div id="configResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="demo-card">
+        <h2>📊 支付状态查询</h2>
+        <p>查询已创建订单的支付状态：</p>
+
+        <div class="input-group">
+            <label>交易ID (TradeID)</label>
+            <input type="text" id="tradeId" placeholder="请输入交易ID" value="">
+        </div>
+
+        <button class="pay-button" onclick="queryStatusDemo()">
+            查询支付状态
+        </button>
+
+        <div id="statusResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="demo-card">
+        <h2>💡 集成指南</h2>
+        <p>将SDK集成到您的项目中只需要以下几步：</p>
+
+        <div class="code-example">
+&lt;!-- 1. 引入SDK --&gt;
+&lt;script src="https://your-domain.com/sdk/crypto-payment-sdk.js"&gt;&lt;/script&gt;
+
+&lt;!-- 2. 初始化配置 --&gt;
+&lt;script&gt;
+CryptoPayment.init({
+    apiKey: '<span class="highlight">your-api-key</span>',      // 在后台管理页面获取
+    baseUrl: '<span class="highlight">your-gateway-url</span>',  // 您的支付网关地址
+    onSuccess: function(paymentData) {
+        // 支付成功回调
+        console.log('支付成功:', paymentData);
+        // 在这里处理支付成功后的业务逻辑
+        // 例如：跳转到成功页面、激活服务等
+    },
+    onError: function(error) {
+        // 支付失败回调
+        console.log('支付失败:', error);
+        // 在这里处理支付失败的情况
+    }
+});
+
+// 3. 调用支付
+function buyProduct() {
+    CryptoPayment.pay({
+        amount: 99,                    // 支付金额
+        orderId: 'order_' + Date.now(), // 订单ID
+        title: '您的商品名称'           // 商品标题
+    });
+}
+&lt;/script&gt;
+
+&lt;!-- 4. 添加支付按钮 --&gt;
+&lt;button onclick="buyProduct()"&gt;立即购买&lt;/button&gt;
+        </div>
+
+        <h3>🔑 获取API密钥</h3>
+        <ol>
+            <li>登录到支付网关管理后台</li>
+            <li>进入 "API密钥管理" 页面</li>
+            <li>点击 "创建新密钥" 按钮</li>
+            <li>输入密钥名称和描述</li>
+            <li>复制生成的API密钥（以 sk_live_ 开头）</li>
+        </ol>
+
+        <h3>🛡️ 安全建议</h3>
+        <ul>
+            <li><strong>不要</strong>在前端代码中硬编码API密钥</li>
+            <li>建议通过后端API动态获取API密钥</li>
+            <li>定期更换API密钥以确保安全</li>
+            <li>监控API密钥的使用情况</li>
+        </ul>
+    </div>
+
+    <!-- 引入SDK -->
+    <script src="../crypto-payment-sdk.js"></script>
+
+    <script>
+        // 初始化SDK
+        CryptoPayment.init({
+            apiKey: 'sk_live_demo_key_12345678901234567890abcdef',
+            baseUrl: 'http://localhost:8080',
+            onSuccess: function(paymentData) {
+                showResult('支付成功！', paymentData, 'success');
+                console.log('支付成功:', paymentData);
+            },
+            onError: function(error) {
+                showResult('支付失败', error, 'error');
+                console.error('支付失败:', error);
+            },
+            onCancel: function() {
+                showResult('支付已取消', null, 'error');
+            }
+        });
+
+        // 生成订单ID
+        function generateOrderId() {
+            return 'demo_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // 一行代码支付演示
+        function quickPayDemo() {
+            const orderId = generateOrderId();
+            showResult('正在创建支付订单...', { orderId }, 'pending');
+            
+            // 一行代码支付
+            CryptoPayment.quickPay(
+                'sk_live_demo_key_12345678901234567890abcdef',
+                'http://localhost:8080',
+                100,
+                orderId,
+                '一行代码支付演示'
+            );
+        }
+
+        // 完整配置支付演示
+        function configuredPayDemo() {
+            const productName = document.getElementById('productName').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const orderId = generateOrderId();
+            
+            document.getElementById('orderId').value = orderId;
+            
+            if (!productName || !amount || amount <= 0) {
+                showResult('请填写有效的商品信息', null, 'error');
+                return;
+            }
+
+            showResult('正在创建支付订单...', { 
+                productName, 
+                amount, 
+                orderId 
+            }, 'pending');
+
+            CryptoPayment.pay({
+                amount: amount,
+                orderId: orderId,
+                title: productName,
+                description: `购买${productName} - ¥${amount}`,
+                metadata: {
+                    demo: true,
+                    timestamp: Date.now()
+                }
+            });
+        }
+
+        // 查询支付状态演示
+        async function queryStatusDemo() {
+            const tradeId = document.getElementById('tradeId').value.trim();
+            
+            if (!tradeId) {
+                showResult('请输入交易ID', null, 'error');
+                return;
+            }
+
+            try {
+                showResult('正在查询支付状态...', null, 'pending');
+                
+                const result = await CryptoPayment.queryStatus(tradeId);
+                showResult('查询成功', result, 'success');
+                
+            } catch (error) {
+                showResult('查询失败', error, 'error');
+            }
+        }
+
+        // 显示结果
+        function showResult(message, data, type) {
+            const resultElements = document.querySelectorAll('.result');
+            
+            resultElements.forEach(el => {
+                el.style.display = 'block';
+                el.innerHTML = `
+                    <div class="status ${type}">${message}</div>
+                    ${data ? `<pre>${JSON.stringify(data, null, 2)}</pre>` : ''}
+                `;
+            });
+        }
+
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎉 加密货币支付SDK演示页面已加载');
+            console.log('💡 这个页面展示了如何使用一行代码集成加密货币支付功能');
+            
+            // 自动生成订单ID
+            document.getElementById('orderId').value = generateOrderId();
+        });
+
+        // 监听输入变化，自动生成新订单ID
+        document.getElementById('productName').addEventListener('input', function() {
+            document.getElementById('orderId').value = generateOrderId();
+        });
+
+        document.getElementById('amount').addEventListener('input', function() {
+            document.getElementById('orderId').value = generateOrderId();
+        });
+    </script>
+</body>
+</html>
+
