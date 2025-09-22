@@ -18,7 +18,7 @@ app.use(express.static(path.join(__dirname, 'sdk')));
 
 // 模拟数据存储
 const apiKeys = new Map([
-    ['sk_live_demo_key_12345678901234567890abcdef', {
+    ['sk_live_DEMO_KEY_PLACEHOLDER', {
         id: 'demo_key_1',
         name: '演示API密钥',
         status: 'active',
@@ -467,7 +467,7 @@ app.get('/payment/:tradeId', (req, res) => {
                 try {
                     const response = await fetch(\`/api/payment/status/\${tradeId}\`, {
                         headers: {
-                            'Authorization': 'Bearer sk_live_demo_key_12345678901234567890abcdef'
+                            'Authorization': 'Bearer sk_live_DEMO_KEY_PLACEHOLDER'
                         }
                     });
                     const data = await response.json();

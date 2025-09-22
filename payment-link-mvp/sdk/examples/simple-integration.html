@@ -245,7 +245,7 @@ function buyProduct() {
     <script>
         // 初始化SDK
         CryptoPayment.init({
-            apiKey: 'sk_live_demo_key_12345678901234567890abcdef',
+            apiKey: 'sk_live_YOUR_API_KEY_HERE',
             baseUrl: 'http://localhost:8080',
             onSuccess: function(paymentData) {
                 showResult('支付成功！', paymentData, 'success');
@@ -272,7 +272,7 @@ function buyProduct() {
             
             // 一行代码支付
             CryptoPayment.quickPay(
-                'sk_live_demo_key_12345678901234567890abcdef',
+                'sk_live_YOUR_API_KEY_HERE',
                 'http://localhost:8080',
                 100,
                 orderId,

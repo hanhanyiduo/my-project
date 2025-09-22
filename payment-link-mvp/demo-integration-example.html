@@ -333,7 +333,7 @@
                             <button class="copy-btn" onclick="copyCode(this)">复制</button>
 &lt;!-- 1. 引入SDK --&gt;
 &lt;script src="http://localhost:8080/sdk/embed.js" 
-        data-api-key="sk_live_demo_key_12345678901234567890abcdef"&gt;&lt;/script&gt;
+        data-api-key="sk_live_YOUR_API_KEY_HERE"&gt;&lt;/script&gt;
 
 &lt;!-- 2. 添加支付按钮 --&gt;
 &lt;button onclick="buyProduct()"&gt;购买VIP会员 - ¥99&lt;/button&gt;
@@ -366,7 +366,7 @@ function PaymentButton() {
         // 动态加载SDK
         const script = document.createElement('script');
         script.src = 'http://localhost:8080/sdk/embed.js';
-        script.dataset.apiKey = 'sk_live_demo_key_12345678901234567890abcdef';
+        script.dataset.apiKey = 'sk_live_YOUR_API_KEY_HERE';
         document.head.appendChild(script);
     }, []);
 
@@ -534,7 +534,7 @@ app.listen(3000);
 
     <!-- 引入我们的SDK -->
     <script src="http://localhost:8080/sdk/embed.js" 
-            data-api-key="sk_live_demo_key_12345678901234567890abcdef"
+            data-api-key="sk_live_YOUR_API_KEY_HERE"
             data-theme="light"
             data-auto-close="true"></script>
 
@@ -623,7 +623,7 @@ app.listen(3000);
         // 页面加载完成后的初始化
         document.addEventListener('DOMContentLoaded', function() {
             console.log('📄 演示页面加载完成');
-            console.log('🔑 使用的API密钥: sk_live_demo_key_12345678901234567890abcdef');
+            console.log('🔑 使用的API密钥: sk_live_YOUR_API_KEY_HERE');
             console.log('💡 点击购买按钮开始体验支付流程');
         });
     </script>
