@@ -80,7 +80,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       // 发送后端期望的数据格式
       const registerData = {
-        name: params.name || params.email.split('@')[0], // 如果没有name，使用email的用户名部分
+        username: params.name || params.email.split('@')[0], // 如果没有name，使用email的用户名部分
         email: params.email,
         password: params.password
       };
