@@ -15,10 +15,11 @@ var users = make(map[string]User)
 var paymentLinks = make(map[string]PaymentLink)
 
 type User struct {
-	ID       string `json:"id"`
-	Username string `json:"username"`
-	Email    string `json:"email"`
-	Password string `json:"password"`
+	ID           string `json:"id"`
+	Username     string `json:"username"`
+	Email        string `json:"email"`
+	Password     string `json:"password"`
+	PaymentToken string `json:"payment_token,omitempty"`
 }
 
 type PaymentLink struct {
@@ -88,7 +89,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 
 	// 路由分发
 	switch {
-	case path == "/api/health":
+	case path == "/api/health" || path == "/health":
 		handleHealth(w, r)
 	case path == "/api/register" || path == "/api/auth/register":
 		if method == "POST" {
@@ -99,6 +100,14 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	case path == "/api/login" || path == "/api/auth/login":
 		if method == "POST" {
 			handleLogin(w, r)
+		} else {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		}
+	case path == "/api/user/payment-credential":
+		handlePaymentCredential(w, r, method)
+	case path == "/api/user/payment-credential/regenerate":
+		if method == "PUT" {
+			handleRegeneratePaymentCredential(w, r)
 		} else {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		}
@@ -226,4 +235,103 @@ func handlePaymentLinks(w http.ResponseWriter, r *http.Request) {
 	default:
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 	}
+}
+
+// 处理收款配置
+func handlePaymentCredential(w http.ResponseWriter, r *http.Request, method string) {
+	// 简单的token验证 - 从Authorization header获取
+	authHeader := r.Header.Get("Authorization")
+	if authHeader == "" || !strings.HasPrefix(authHeader, "Bearer ") {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+	
+	token := strings.TrimPrefix(authHeader, "Bearer ")
+	userID := extractUserIDFromToken(token)
+	if userID == "" {
+		http.Error(w, "Invalid token", http.StatusUnauthorized)
+		return
+	}
+	
+	user, exists := users[userID]
+	if !exists {
+		http.Error(w, "User not found", http.StatusNotFound)
+		return
+	}
+	
+	switch method {
+	case "GET":
+		// 获取现有的收款凭证
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"token": user.PaymentToken,
+		})
+	case "POST":
+		// 生成新的收款凭证（仅当不存在时）
+		if user.PaymentToken == "" {
+			user.PaymentToken = generatePaymentToken()
+			users[userID] = user
+		}
+		
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"token": user.PaymentToken,
+		})
+	default:
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+	}
+}
+
+// 重新生成收款配置
+func handleRegeneratePaymentCredential(w http.ResponseWriter, r *http.Request) {
+	// 简单的token验证
+	authHeader := r.Header.Get("Authorization")
+	if authHeader == "" || !strings.HasPrefix(authHeader, "Bearer ") {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+	
+	token := strings.TrimPrefix(authHeader, "Bearer ")
+	userID := extractUserIDFromToken(token)
+	if userID == "" {
+		http.Error(w, "Invalid token", http.StatusUnauthorized)
+		return
+	}
+	
+	user, exists := users[userID]
+	if !exists {
+		http.Error(w, "User not found", http.StatusNotFound)
+		return
+	}
+	
+	// 强制重新生成
+	user.PaymentToken = generatePaymentToken()
+	users[userID] = user
+	
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"token": user.PaymentToken,
+	})
+}
+
+// 从token中提取用户ID（简化版本）
+func extractUserIDFromToken(token string) string {
+	// 简单实现：token格式为 "token_userID_timestamp"
+	parts := strings.Split(token, "_")
+	if len(parts) >= 2 {
+		return parts[1]
+	}
+	return ""
+}
+
+// 生成收款凭证token
+func generatePaymentToken() string {
+	// 生成32字符的随机十六进制字符串
+	bytes := make([]byte, 16)
+	if _, err := rand.Read(bytes); err != nil {
+		// fallback to timestamp-based token
+		return fmt.Sprintf("pay_%d", time.Now().UnixNano())
+	}
+	
+	return fmt.Sprintf("pay_%x", bytes)
 }

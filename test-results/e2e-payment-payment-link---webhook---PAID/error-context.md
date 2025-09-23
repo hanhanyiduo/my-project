@@ -4,29 +4,75 @@
 - generic [ref=e2]:
   - button "切换到浅色模式" [ref=e4] [cursor=pointer]:
     - img [ref=e5] [cursor=pointer]
-  - main [ref=e8]:
-    - generic [ref=e10]:
-      - heading "登录" [level=1] [ref=e11]
-      - generic [ref=e12]:
-        - generic [ref=e13]:
-          - generic [ref=e14]:
-            - text: 邮箱地址
-            - generic [ref=e15]: "*"
-          - generic [ref=e16]:
-            - textbox "邮箱地址" [active] [ref=e17]
-            - group:
-              - generic: 邮箱地址 *
-        - generic [ref=e18]:
-          - generic:
-            - text: 密码
-            - generic: "*"
-          - generic [ref=e19]:
-            - textbox "密码" [ref=e20]
-            - group:
-              - generic: 密码 *
-        - button "登录" [ref=e21] [cursor=pointer]: 登录
-        - separator [ref=e22]:
-          - paragraph [ref=e24]: 或
-        - link "还没有账户？立即注册" [ref=e26] [cursor=pointer]:
-          - /url: /register
+  - generic [ref=e7]:
+    - banner [ref=e8]:
+      - generic [ref=e9]:
+        - generic [ref=e10]: 支付链接管理
+        - paragraph [ref=e11]: 欢迎，e2e_mfvyus85_954624
+        - button [ref=e12] [cursor=pointer]:
+          - img [ref=e13] [cursor=pointer]
+    - generic [ref=e15]:
+      - generic [ref=e16]:
+        - generic [ref=e20]:
+          - generic [ref=e21]:
+            - heading "支付链接" [level=6] [ref=e22]
+            - heading "0" [level=4] [ref=e23]
+          - img [ref=e25]
+        - generic [ref=e30]:
+          - generic [ref=e31]:
+            - heading "总订单数" [level=6] [ref=e32]
+            - heading "0" [level=4] [ref=e33]
+          - img [ref=e35]
+        - generic [ref=e40]:
+          - generic [ref=e41]:
+            - heading "总收入" [level=6] [ref=e42]
+            - heading "¥0.00" [level=4] [ref=e43]
+          - img [ref=e45]
+        - generic [ref=e50]:
+          - generic [ref=e51]:
+            - heading "已完成" [level=6] [ref=e52]
+            - heading "0" [level=4] [ref=e53]
+          - img [ref=e55]
+        - generic [ref=e60]:
+          - generic [ref=e61]:
+            - heading "待支付" [level=6] [ref=e62]
+            - heading "0" [level=4] [ref=e63]
+          - img [ref=e65]
+        - generic [ref=e70]:
+          - generic [ref=e71]:
+            - heading "已失败" [level=6] [ref=e72]
+            - heading "0" [level=4] [ref=e73]
+          - img [ref=e75]
+      - tablist [ref=e80]:
+        - tab "支付链接" [selected] [ref=e81] [cursor=pointer]:
+          - img [ref=e82] [cursor=pointer]
+          - text: 支付链接
+        - tab "订单历史" [ref=e84] [cursor=pointer]:
+          - img [ref=e85] [cursor=pointer]
+          - text: 订单历史
+        - tab "一行集成" [ref=e87] [cursor=pointer]:
+          - img [ref=e88] [cursor=pointer]
+          - text: 一行集成
+        - tab "Webhook配置" [ref=e90] [cursor=pointer]:
+          - img [ref=e91] [cursor=pointer]
+          - text: Webhook配置
+      - generic [ref=e94]:
+        - generic [ref=e95]:
+          - heading "我的支付链接" [level=1] [ref=e96]
+          - generic [ref=e97]:
+            - button "一行集成" [ref=e98] [cursor=pointer]:
+              - img [ref=e100] [cursor=pointer]
+              - text: 一行集成
+            - button "SDK演示" [ref=e102] [cursor=pointer]:
+              - img [ref=e104] [cursor=pointer]
+              - text: SDK演示
+            - button "收款配置" [ref=e106] [cursor=pointer]:
+              - img [ref=e108] [cursor=pointer]
+              - text: 收款配置
+            - button "创建新链接" [ref=e110] [cursor=pointer]:
+              - img [ref=e112] [cursor=pointer]
+              - text: 创建新链接
+        - generic [ref=e114]:
+          - heading "还没有支付链接" [level=6] [ref=e115]
+          - paragraph [ref=e116]: 点击"创建新链接"开始创建您的第一个支付链接
 ```

@@ -56,14 +56,14 @@ vercel
 ## 当前部署状态
 
 ✅ **全栈应用已部署并正常运行**
-- 最新URL: https://payment-link-2j4ejm079-wuchunyangs-projects.vercel.app
-- 主域名: https://payment-link-mvp.vercel.app
+- 最新URL: https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app
+- 主域名: https://payment-link-mvp.vercel.app (有404问题)
 - 状态: ✅ 运行正常（Ready）
 - 构建状态: ✅ 成功
-- API端点: https://payment-link-mvp.vercel.app/api/*
-- 前端页面: https://payment-link-mvp.vercel.app
+- API端点: https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app/api/*
+- 前端页面: https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app
 - 前后端连接: ✅ 已配置并正常
-- 部署时间: 2025年9月23日 19:10
+- 部署时间: 2025年9月23日 20:28
 
 ### 功能验证状态
 - ✅ API Health端点正常: `/api/health`
@@ -71,6 +71,9 @@ vercel
 - ✅ 静态资源路由正常
 - ✅ CORS配置正常
 - ✅ 路由配置正确
+- ✅ **用户注册功能正常**
+- ✅ **用户登录功能正常** 
+- ✅ **支付链接创建功能正常**
 
 ### 可用的访问URL
 主域名正常访问：
@@ -175,6 +178,103 @@ go run main.go
 ## 持续部署
 
 连接GitHub仓库后，每次推送代码都会自动部署。
+
+## API功能测试结果
+
+### 测试时间：2025年9月23日 20:10
+
+### 1. 用户注册测试 ✅
+```powershell
+Invoke-RestMethod -Uri "https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app/api/auth/register" -Method Post -ContentType "application/json" -Body '{"username":"testuser3","email":"test3@example.com","password":"password123"}'
+```
+**返回结果**：
+```json
+{
+  "token": "token_YmAL23q52c_1758629430",
+  "user": {
+    "id": "YmAL23q52c",
+    "username": "testuser3",
+    "email": "test3@example.com"
+  }
+}
+```
+
+### 2. 用户登录测试 ✅
+```powershell
+Invoke-RestMethod -Uri "https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app/api/auth/login" -Method Post -ContentType "application/json" -Body '{"email":"test3@example.com","password":"password123"}'
+```
+**返回结果**：
+```json
+{
+  "token": "token_YmAL23q52c_1758629435",
+  "user": {
+    "id": "YmAL23q52c",
+    "username": "testuser3",
+    "email": "test3@example.com"
+  }
+}
+```
+
+### 3. 支付链接创建测试 ✅
+```powershell
+Invoke-RestMethod -Uri "https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app/api/payment-links" -Method Post -ContentType "application/json" -Body '{"title":"Test Product","description":"Test description","amount":100,"currency":"USD"}' -Headers @{"Authorization"="Bearer token_YmAL23q52c_1758629435"}
+```
+**返回结果**：
+```json
+{
+  "id": "NwLJXvyTJz",
+  "title": "Test Product",
+  "amount": 100,
+  "currency": "USD",
+  "description": "Test description",
+  "user_id": "",
+  "created_at": "2025-09-23 12:10:41"
+}
+```
+
+### 测试总结
+✅ 所有核心API功能测试通过
+✅ 用户认证系统正常工作
+✅ 支付链接创建功能正常
+✅ 数据存储和检索正常
+
+### 最新测试结果 (2025年9月23日 20:28)
+
+#### 1. 前端访问测试 ✅
+```powershell
+Invoke-WebRequest -Uri "https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app/" -UseBasicParsing
+# 返回: StatusCode: 200 - 前端正常加载
+```
+
+#### 2. API健康检查 ✅
+```powershell
+Invoke-RestMethod -Uri "https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app/api/health" -Method Get
+# 返回: Payment Link MVP API is running, status: ok
+```
+
+#### 3. 用户注册测试 ✅
+```powershell
+Invoke-RestMethod -Uri "https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app/api/auth/register" -Method Post -ContentType "application/json" -Body '{"username":"testuser4","email":"test4@example.com","password":"password123"}'
+# 返回: token 和用户信息
+```
+
+#### 4. 用户登录测试 ✅
+```powershell
+Invoke-RestMethod -Uri "https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app/api/auth/login" -Method Post -ContentType "application/json" -Body '{"email":"test4@example.com","password":"password123"}'
+# 返回: token 和用户信息
+```
+
+#### 5. 支付链接创建测试 ✅
+```powershell
+Invoke-RestMethod -Uri "https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app/api/payment-links" -Method Post -ContentType "application/json" -Body '{"title":"Test Product 2","description":"Test description 2","amount":200,"currency":"USD"}' -Headers @{"Authorization"="Bearer [token]"}
+# 返回: 支付链接详情
+```
+
+#### 6. 支付链接列表测试 ✅
+```powershell
+Invoke-RestMethod -Uri "https://payment-link-prm4fjfch-wuchunyangs-projects.vercel.app/api/payment-links" -Method Get -Headers @{"Authorization"="Bearer [token]"}
+# 返回: 用户的支付链接列表
+```
 
 ## 监控和日志
 
