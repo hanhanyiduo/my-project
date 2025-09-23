@@ -78,7 +78,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const register = async (params: { email: string; password: string; name?: string }) => {
     try {
-      await api.post('/api/auth/register', params);
+      // 发送后端期望的数据格式
+      const registerData = {
+        name: params.name || params.email.split('@')[0], // 如果没有name，使用email的用户名部分
+        email: params.email,
+        password: params.password
+      };
+      await api.post('/api/auth/register', registerData);
     } catch (error: any) {
       throw new Error(error.response?.data?.error || '注册失败');
     }

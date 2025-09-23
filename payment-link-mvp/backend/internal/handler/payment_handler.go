@@ -274,8 +274,6 @@ func (h *PaymentHandler) GetEpusdtPaymentURL(c *gin.Context) {
 		"payment_amount":  response.Data.Amount, // USDT金额
 		"currency":        "USDT",
 		"payment_url":     response.Data.PaymentURL,
-		"payment_address": response.Data.PaymentAddress,
-		"qr_code":         response.Data.QRCode,
 		"expires_at":      response.Data.ExpirationTime,
 		"status":          "pending",
 		"created_at":      time.Now().Format(time.RFC3339),

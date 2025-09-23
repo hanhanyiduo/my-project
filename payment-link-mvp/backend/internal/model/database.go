@@ -66,6 +66,8 @@ func AutoMigrate(db *gorm.DB) error {
 		&MiddlemanWallet{},
 		&TransferRecord{},
 		&FeeConfig{},
+		&APIKey{},
+		&APIKeyUsageLog{},
 	)
 	if err != nil {
 		return err

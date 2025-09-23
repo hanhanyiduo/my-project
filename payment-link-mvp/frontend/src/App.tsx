@@ -2,14 +2,9 @@ import React, { useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
-import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
+import { LanguageProvider } from './contexts/LanguageContext';
 import { 
-  Container, 
-  Typography, 
   Box, 
-  Button, 
-  Paper, 
-  TextField,
   IconButton,
   Tooltip
 } from '@mui/material';
@@ -31,6 +26,7 @@ import PaymentCredentialPage from './pages/PaymentCredentialPage';
 import SDKIntegrationPage from './pages/SDKIntegrationPage';
 import DemoPage from './pages/DemoPage';
 import LiveSDKDemoPage from './pages/LiveSDKDemoPage';
+import DebugRegister from './pages/DebugRegister';
 import PrivateRoute from './components/PrivateRoute';
 import AdminRoute from './components/AdminRoute';
 import { geekTheme, lightGeekTheme } from './theme';
@@ -68,6 +64,7 @@ function App() {
             <Route path="/sdk-demo" element={<LiveSDKDemoPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/debug-register" element={<DebugRegister />} />
             <Route path="/dashboard" element={
               <PrivateRoute>
                 <DashboardPage />

@@ -5,6 +5,7 @@ import (
 	"payment-link-mvp/internal/model"
 	"payment-link-mvp/internal/service"
 	"strconv"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -414,7 +415,7 @@ func (h *SDKHandler) GenerateTestOrder(c *gin.Context) {
 	}
 
 	// 生成测试订单ID
-	testOrderID := "test_" + strconv.FormatInt(userModel.ID, 10) + "_" + strconv.FormatInt(c.GetInt64("timestamp"), 10)
+	testOrderID := "test_" + strconv.FormatUint(uint64(userModel.ID), 10) + "_" + strconv.FormatInt(time.Now().Unix(), 10)
 
 	testOrder := gin.H{
 		"order_id":    testOrderID,

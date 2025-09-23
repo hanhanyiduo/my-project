@@ -14,9 +14,13 @@ type APIKey struct {
 	UserID      uint      `json:"user_id" gorm:"not null;index"`
 	User        User      `json:"user" gorm:"foreignKey:UserID"`
 	Name        string    `json:"name" gorm:"type:varchar(100);not null"`
-	Key         string    `json:"key" gorm:"type:varchar(64);unique;not null;index"`
+	Description string    `json:"description" gorm:"type:varchar(255)"`
+	Key         string    `json:"key" gorm:"type:varchar(128);unique;not null;index"`
+	KeyHash     string    `json:"key_hash" gorm:"type:varchar(64);unique;not null;index"`
 	KeyPrefix   string    `json:"key_prefix" gorm:"type:varchar(20);not null"`
-	Permissions []string  `json:"permissions" gorm:"type:json"`
+	KeyString   string    `json:"key_string,omitempty" gorm:"-"` // 不存储在数据库中，仅用于返回
+	Status      string    `json:"status" gorm:"type:varchar(20);default:'active'"`
+	Permissions []string  `json:"permissions" gorm:"serializer:json"`
 	IsActive    bool      `json:"is_active" gorm:"default:true"`
 	LastUsedAt  *time.Time `json:"last_used_at"`
 	ExpiresAt   *time.Time `json:"expires_at"`

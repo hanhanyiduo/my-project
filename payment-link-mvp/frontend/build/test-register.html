@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #1976D2;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .success {
+            background-color: #e8f5e8;
+            border: 1px solid #4CAF50;
+            color: #2e7d32;
+        }
+        .error {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            color: #c62828;
+        }
+        .info {
+            background-color: #e3f2fd;
+            border: 1px solid #2196F3;
+            color: #1565c0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 注册功能测试</h1>
+        <p>直接测试API调用，排除前端框架干扰</p>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="name">用户名：</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">邮箱：</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">密码：</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" id="submitBtn">注册测试</button>
+        </form>
+
+        <div id="result"></div>
+
+        <div style="margin-top: 30px; padding: 15px; background: #f9f9f9; border-radius: 5px;">
+            <h3>测试信息</h3>
+            <p><strong>API 端点:</strong> https://payment-link-mvp.vercel.app/api/auth/register</p>
+            <p><strong>测试时间:</strong> <span id="testTime"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // 显示当前时间
+        document.getElementById('testTime').textContent = new Date().toLocaleString();
+
+        // 设置默认测试数据
+        const timestamp = Date.now();
+        document.getElementById('name').value = `测试用户${timestamp}`;
+        document.getElementById('email').value = `test${timestamp}@example.com`;
+        document.getElementById('password').value = 'testpass123';
+
+        function showResult(message, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = message;
+            resultDiv.className = `result ${type}`;
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '注册中...';
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // 构造请求数据，模拟前端 AuthContext 的逻辑
+            const registerData = {
+                username: name || email.split('@')[0],
+                email: email,
+                password: password
+            };
+
+            showResult('正在发送注册请求...', 'info');
+
+            try {
+                const response = await fetch('https://payment-link-mvp.vercel.app/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(registerData)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showResult(`✅ 注册成功！
+                    
+📊 响应数据：
+${JSON.stringify(data, null, 2)}
+
+🔑 用户信息：
+- ID: ${data.user.id}
+- 用户名: ${data.user.username}
+- 邮箱: ${data.user.email}
+- Token: ${data.token.substring(0, 30)}...
+
+⏰ 响应时间: ${new Date().toLocaleString()}`, 'success');
+
+                    // 尝试登录测试
+                    setTimeout(() => testLogin(email, password), 1000);
+                } else {
+                    const errorData = await response.text();
+                    showResult(`❌ 注册失败
+                    
+HTTP状态: ${response.status} ${response.statusText}
+错误信息: ${errorData}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ 网络错误
+                
+错误详情: ${error.message}
+可能原因: 网络连接问题或CORS配置问题`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '注册测试';
+            }
+        });
+
+        // 测试登录功能
+        async function testLogin(email, password) {
+            showResult('正在测试登录功能...', 'info');
+
+            try {
+                const response = await fetch('https://payment-link-mvp.vercel.app/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showResult(`✅ 完整流程测试成功！
+
+📝 注册 ✓ → 登录 ✓
+
+🔐 登录响应：
+${JSON.stringify(data, null, 2)}
+
+✨ 结论: 注册和登录功能都正常工作`, 'success');
+                } else {
+                    const errorData = await response.text();
+                    showResult(`⚠️ 注册成功，但登录失败
+
+登录错误: ${response.status} ${response.statusText}
+错误信息: ${errorData}`, 'error');
+                }
+            } catch (error) {
+                showResult(`⚠️ 注册成功，但登录测试出错
+
+错误详情: ${error.message}`, 'error');
+            }
+        }
+
+        // 页面加载完成提示
+        console.log('🧪 注册功能测试页面已加载');
+        console.log('📡 API端点: https://payment-link-mvp.vercel.app/api/auth/register');
+    </script>
+</body>
+</html>
+

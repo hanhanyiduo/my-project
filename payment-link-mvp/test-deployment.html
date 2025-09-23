@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>部署测试 - Payment Link MVP</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .url-test {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+        .url {
+            font-family: monospace;
+            background: #e9ecef;
+            padding: 5px 10px;
+            border-radius: 3px;
+            display: inline-block;
+            margin: 5px 0;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .loading { background: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Payment Link MVP 部署测试</h1>
+        <p>点击下面的按钮测试各个部署URL的可访问性：</p>
+
+        <div class="url-test">
+            <h3>主域名</h3>
+            <div class="url">https://payment-link-mvp.vercel.app</div><br>
+            <button onclick="testUrl('https://payment-link-mvp.vercel.app', 'main')">测试主页</button>
+            <button onclick="testUrl('https://payment-link-mvp.vercel.app/api/health', 'main-api')">测试API</button>
+            <div id="main-result" class="result" style="display:none;"></div>
+            <div id="main-api-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="url-test">
+            <h3>最新部署URL</h3>
+            <div class="url">https://payment-link-1urkzzqg1-wuchunyangs-projects.vercel.app</div><br>
+            <button onclick="testUrl('https://payment-link-1urkzzqg1-wuchunyangs-projects.vercel.app', 'latest')">测试主页</button>
+            <button onclick="testUrl('https://payment-link-1urkzzqg1-wuchunyangs-projects.vercel.app/api/health', 'latest-api')">测试API</button>
+            <div id="latest-result" class="result" style="display:none;"></div>
+            <div id="latest-api-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="url-test">
+            <h3>备用URL 1</h3>
+            <div class="url">https://payment-link-7zp7x8mrh-wuchunyangs-projects.vercel.app</div><br>
+            <button onclick="testUrl('https://payment-link-7zp7x8mrh-wuchunyangs-projects.vercel.app', 'backup1')">测试主页</button>
+            <button onclick="testUrl('https://payment-link-7zp7x8mrh-wuchunyangs-projects.vercel.app/api/health', 'backup1-api')">测试API</button>
+            <div id="backup1-result" class="result" style="display:none;"></div>
+            <div id="backup1-api-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="url-test">
+            <h3>备用URL 2</h3>
+            <div class="url">https://payment-link-rg06e7ro7-wuchunyangs-projects.vercel.app</div><br>
+            <button onclick="testUrl('https://payment-link-rg06e7ro7-wuchunyangs-projects.vercel.app', 'backup2')">测试主页</button>
+            <button onclick="testUrl('https://payment-link-rg06e7ro7-wuchunyangs-projects.vercel.app/api/health', 'backup2-api')">测试API</button>
+            <div id="backup2-result" class="result" style="display:none;"></div>
+            <div id="backup2-api-result" class="result" style="display:none;"></div>
+        </div>
+
+        <div style="margin-top: 30px; padding: 15px; background: #e7f3ff; border-radius: 5px;">
+            <h3>故障排除提示：</h3>
+            <ul>
+                <li>如果所有URL都无法访问，可能是网络环境限制（防火墙、代理等）</li>
+                <li>尝试使用手机热点或不同的网络环境</li>
+                <li>清除浏览器缓存并尝试无痕模式</li>
+                <li>检查是否有广告拦截器或安全软件阻止访问</li>
+                <li>等待几分钟后重试（CDN缓存刷新）</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        async function testUrl(url, resultId) {
+            const resultDiv = document.getElementById(resultId + '-result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result loading';
+            resultDiv.textContent = '测试中...';
+
+            try {
+                const startTime = Date.now();
+                const response = await fetch(url, {
+                    method: 'GET',
+                    mode: 'cors',
+                    cache: 'no-cache'
+                });
+                const endTime = Date.now();
+                const duration = endTime - startTime;
+
+                if (response.ok) {
+                    let content = '';
+                    const contentType = response.headers.get('content-type');
+                    
+                    if (contentType && contentType.includes('application/json')) {
+                        const data = await response.json();
+                        content = JSON.stringify(data, null, 2);
+                    } else {
+                        const text = await response.text();
+                        content = text.substring(0, 200) + (text.length > 200 ? '...' : '');
+                    }
+
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        ✅ 成功！<br>
+                        状态码: ${response.status}<br>
+                        响应时间: ${duration}ms<br>
+                        内容类型: ${contentType || 'N/A'}<br>
+                        内容预览: <pre>${content}</pre>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ 错误！状态码: ${response.status} ${response.statusText}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ 连接失败: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
+

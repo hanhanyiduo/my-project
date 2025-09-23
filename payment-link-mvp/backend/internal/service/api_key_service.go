@@ -41,6 +41,7 @@ func (s *APIKeyService) GenerateAPIKey(userID uint, name, description string) (*
 		UserID:      userID,
 		Name:        name,
 		Description: description,
+		Key:         keyString, // 存储完整密钥字符串
 		KeyHash:     keyHash,
 		KeyPrefix:   keyString[:16], // 存储前16个字符用于显示
 		Status:      "active",

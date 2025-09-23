@@ -25,18 +25,14 @@ import {
   CircularProgress,
   Switch,
   FormControlLabel,
-  Divider,
 } from '@mui/material';
 import {
   Add as AddIcon,
-  Edit as EditIcon,
   Delete as DeleteIcon,
-  Visibility as ViewIcon,
   AccountBalanceWallet as WalletIcon,
   Settings as SettingsIcon,
   Receipt as ReceiptIcon,
 } from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import AdminNavigation from '../components/AdminNavigation';
 
@@ -108,7 +104,6 @@ const AdminMiddlemanPage: React.FC = () => {
     network_fee_max: 0.01
   });
   
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetchData();

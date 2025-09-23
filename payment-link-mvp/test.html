@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支付链接测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .url-section {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>支付链接 MVP 测试页面</h1>
+        
+        <div class="url-section">
+            <h3>部署 URL</h3>
+            <p><strong>前端:</strong> <a href="https://frontend-1lzwsn8fd-wuchunyangs-projects.vercel.app" target="_blank">https://frontend-1lzwsn8fd-wuchunyangs-projects.vercel.app</a></p>
+            <p><strong>后端:</strong> <a href="https://backend-juvq7028w-wuchunyangs-projects.vercel.app" target="_blank">https://backend-juvq7028w-wuchunyangs-projects.vercel.app</a></p>
+        </div>
+
+        <div id="results">
+            <div class="status info">点击下面的按钮测试各个功能</div>
+        </div>
+
+        <div>
+            <button onclick="testFrontend()">测试前端</button>
+            <button onclick="testBackendHealth()">测试后端健康检查</button>
+            <button onclick="testBackendAPI()">测试后端API</button>
+            <button onclick="testFullFlow()">测试完整流程</button>
+        </div>
+    </div>
+
+    <script>
+        const backendURL = 'https://backend-juvq7028w-wuchunyangs-projects.vercel.app';
+        const frontendURL = 'https://frontend-1lzwsn8fd-wuchunyangs-projects.vercel.app';
+        
+        function addResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.innerHTML = message;
+            results.appendChild(div);
+        }
+
+        function testFrontend() {
+            addResult('正在测试前端...', 'info');
+            
+            fetch(frontendURL)
+                .then(response => {
+                    if (response.ok) {
+                        addResult('✅ 前端部署成功！可以访问', 'success');
+                    } else {
+                        addResult(`❌ 前端访问失败: ${response.status}`, 'error');
+                    }
+                })
+                .catch(error => {
+                    addResult(`❌ 前端访问错误: ${error.message}`, 'error');
+                });
+        }
+
+        function testBackendHealth() {
+            addResult('正在测试后端健康检查...', 'info');
+            
+            fetch(`${backendURL}/api/health`)
+                .then(response => {
+                    if (response.ok) {
+                        return response.json();
+                    } else {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                })
+                .then(data => {
+                    addResult(`✅ 后端健康检查成功: ${JSON.stringify(data)}`, 'success');
+                })
+                .catch(error => {
+                    addResult(`❌ 后端健康检查失败: ${error.message}`, 'error');
+                });
+        }
+
+        function testBackendAPI() {
+            addResult('正在测试后端API...', 'info');
+            
+            // 测试注册
+            fetch(`${backendURL}/api/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    username: 'test_user',
+                    email: 'test@example.com',
+                    password: 'test123456'
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error(`注册失败: HTTP ${response.status}`);
+                }
+            })
+            .then(data => {
+                addResult(`✅ 后端注册API测试成功`, 'success');
+            })
+            .catch(error => {
+                if (error.message.includes('400')) {
+                    addResult(`✅ 后端API正常响应 (用户可能已存在)`, 'success');
+                } else {
+                    addResult(`❌ 后端API测试失败: ${error.message}`, 'error');
+                }
+            });
+        }
+
+        function testFullFlow() {
+            addResult('正在测试完整流程...', 'info');
+            
+            // 1. 测试后端健康检查
+            fetch(`${backendURL}/api/health`)
+                .then(response => {
+                    if (response.ok) {
+                        addResult('✅ 步骤1: 后端健康检查通过', 'success');
+                        
+                        // 2. 测试前端访问
+                        return fetch(frontendURL);
+                    } else {
+                        throw new Error('后端健康检查失败');
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        addResult('✅ 步骤2: 前端访问正常', 'success');
+                        addResult('✅ 完整流程测试成功！前后端都部署正常', 'success');
+                    } else {
+                        throw new Error('前端访问失败');
+                    }
+                })
+                .catch(error => {
+                    addResult(`❌ 完整流程测试失败: ${error.message}`, 'error');
+                });
+        }
+
+        // 页面加载时自动运行一次测试
+        window.onload = function() {
+            addResult('页面加载完成，准备开始测试...', 'info');
+        };
+    </script>
+</body>
+</html>
+

@@ -126,11 +126,12 @@ func (s *UserService) Register(req RegisterRequest) error {
         }
     }
 
-    // 创建新用户
+    // 创建新用户并生成唯一的payment_token
     user := model.User{
-        Email: req.Email,
-        Name:  displayName,
-        Role:  "user", // 默认为普通用户
+        Email:        req.Email,
+        Name:         displayName,
+        Role:         "user", // 默认为普通用户
+        PaymentToken: uniquePaymentToken(s.db), // 注册时就生成唯一token
     }
 
 	if err := user.SetPassword(req.Password); err != nil {
@@ -184,11 +185,12 @@ func (s *UserService) CreateAdminUser(req RegisterRequest) error {
 		return errors.New("邮箱已被注册")
 	}
 
-	// 创建管理员用户
+	// 创建管理员用户并生成唯一的payment_token
 	user := model.User{
-		Email: req.Email,
-		Name:  req.Name,
-		Role:  "admin", // 设置为管理员角色
+		Email:        req.Email,
+		Name:         req.Name,
+		Role:         "admin", // 设置为管理员角色
+		PaymentToken: uniquePaymentToken(s.db), // 注册时就生成唯一token
 	}
 
 	if err := user.SetPassword(req.Password); err != nil {
